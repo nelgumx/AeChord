@@ -599,28 +599,9 @@ list();
  window.addEventListener('appinstalled',()=>d.close());
 })();
 </script>
-
-
- <script>
-(function(){
- const orig=page;
- let inSong=false;
- page=function(song){
-   if(!song&&inSong){history.back();return}
-   if(song&&!inSong)history.pushState({song:1},'');
-   inSong=!!song;
-   orig(song);
- };
- window.addEventListener('popstate',()=>{
-   if(inSong){inSong=false;orig(false)}
- });
-})();
-</script>
-
-
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAyQdf22f7uK2bVSKjvH7KtYwXWHf80WeA",
@@ -635,7 +616,6 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const ADMIN_EMAIL = "gumban.nel@gmail.com";
 
-// Sign-in button in the top bar, before the dark/light button
 const authBtn = document.createElement("button");
 authBtn.id = "authbtn";
 authBtn.textContent = "Sign in";
@@ -644,7 +624,7 @@ document.getElementById("modebtn").before(authBtn);
 
 authBtn.onclick = () => {
   if (auth.currentUser) return signOut(auth);
-  signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert("Sign-in failed: " + (e.code || e.message || e)));
+  signInWithRedirect(auth, new GoogleAuthProvider()).catch(e => alert("Sign-in failed: " + (e.code || e.message || e)));
 };
 
 onAuthStateChanged(auth, user => {
@@ -653,15 +633,27 @@ onAuthStateChanged(auth, user => {
   window.aechordIsAdmin = !!user && user.email === ADMIN_EMAIL;
 });
 
-// Called by playlist and favorite buttons: opens Google sign-in if needed
+getRedirectResult(auth).catch(e => alert("Sign-in failed: " + (e.code || e.message || e)));
+
 window.aechordRequireSignIn = () => {
   if (auth.currentUser) return Promise.resolve(auth.currentUser);
-  return signInWithPopup(auth, new GoogleAuthProvider())
-    .then(c => c.user)
-    .catch(() => null);
+  signInWithRedirect(auth, new GoogleAuthProvider());
+  return Promise.resolve(null);
 };
 </script>
-
- 
- 
+<script>
+(function(){
+ const orig=page;
+ let inSong=false;
+ page=function(song){
+   if(!song&&inSong){history.back();return}
+   if(song&&!inSong)history.pushState({song:1},'');
+   inSong=!!song;
+   orig(song);
+ };
+ window.addEventListener('popstate',()=>{
+   if(inSong){inSong=false;orig(false)}
+ });
+})();
+</script>
 </body></html>
