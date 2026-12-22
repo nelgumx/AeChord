@@ -600,7 +600,8 @@ list();
 })();
 </script>
 
-<script>
+
+ <script>
 (function(){
  const orig=page;
  let inSong=false;
@@ -616,5 +617,51 @@ list();
 })();
 </script>
 
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAyQdf22f7uK2bVSKjvH7KtYwXWHf80WeA",
+  authDomain: "aechords.firebaseapp.com",
+  projectId: "aechords",
+  storageBucket: "aechords.firebasestorage.app",
+  messagingSenderId: "64359131153",
+  appId: "1:64359131153:web:1a59e26a4c7b758a6b69b0"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const ADMIN_EMAIL = "gumban.nel@gmail.com";
+
+// Sign-in button in the top bar, before the dark/light button
+const authBtn = document.createElement("button");
+authBtn.id = "authbtn";
+authBtn.textContent = "Sign in";
+authBtn.style.cssText = "border:0;background:none;padding:6px 8px;font-size:.85rem;color:inherit;cursor:pointer";
+document.getElementById("modebtn").before(authBtn);
+
+authBtn.onclick = () => {
+  if (auth.currentUser) return signOut(auth);
+  signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert("Sign-in failed: " + e.code));
+};
+
+onAuthStateChanged(auth, user => {
+  authBtn.textContent = user ? "Sign out" : "Sign in";
+  window.aechordUser = user || null;
+  window.aechordIsAdmin = !!user && user.email === ADMIN_EMAIL;
+});
+
+// Called by playlist and favorite buttons: opens Google sign-in if needed
+window.aechordRequireSignIn = () => {
+  if (auth.currentUser) return Promise.resolve(auth.currentUser);
+  return signInWithPopup(auth, new GoogleAuthProvider())
+    .then(c => c.user)
+    .catch(() => null);
+};
+</script>
+
+ 
  
 </body></html>
