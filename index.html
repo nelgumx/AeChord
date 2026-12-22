@@ -601,59 +601,48 @@ list();
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const firebaseConfig = {
+const app = initializeApp({
   apiKey: "AIzaSyAyQdf22f7uK2bVSKjvH7KtYwXWHf80WeA",
-  authDomain: "aechords.web.app",
+  authDomain: "aechords.firebaseapp.com",
   projectId: "aechords",
   storageBucket: "aechords.firebasestorage.app",
   messagingSenderId: "64359131153",
-  appId: "1:64359131153:web:1a59e26a4c7b758a6b69b0"
-};
-
-const app = initializeApp(firebaseConfig);
+  appId: "1:64359131153:web:c1b621fa491edf2c6b69b0"
+});
 const auth = getAuth(app);
-const ADMIN_EMAIL = "gumban.nel@gmail.com";
+const db = getFirestore(app);
+const ADMIN = 'gumban.nel@gmail.com';
 
-const authBtn = document.createElement("button");
-authBtn.id = "authbtn";
-authBtn.textContent = "Sign in";
-authBtn.style.cssText = "border:0;background:none;padding:6px 8px;font-size:.85rem;color:inherit;cursor:pointer";
-document.getElementById("modebtn").before(authBtn);
+let user = null;
+const isAdmin = () => !!user && user.email === ADMIN && user.emailVerified;
 
-authBtn.onclick = () => {
-  if (auth.currentUser) return signOut(auth);
-  signInWithRedirect(auth, new GoogleAuthProvider()).catch(e => alert("Sign-in failed: " + (e.code || e.message || e)));
-};
+// Sign-in button in the top bar
+const btn = document.createElement('button');
+btn.style.cssText = 'font-size:.8rem;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:none;color:inherit';
+btn.textContent = 'Sign in';
+const top = document.querySelector('.top');
+if (top) top.insertBefore(btn, document.getElementById('modebtn'));
+btn.onclick = () => user
+  ? signOut(auth)
+  : signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert('Sign-in failed: ' + e.code));
 
-onAuthStateChanged(auth, user => {
-  authBtn.textContent = user ? "Sign out" : "Sign in";
-  window.aechordUser = user || null;
-  window.aechordIsAdmin = !!user && user.email === ADMIN_EMAIL;
+onAuthStateChanged(auth, u => {
+  user = u;
+  btn.textContent = u ? (isAdmin() ? 'Admin ✓' : 'Sign out') : 'Sign in';
+  window.dispatchEvent(new CustomEvent('auth-changed'));
 });
 
-getRedirectResult(auth).catch(e => alert("Sign-in failed: " + (e.code || e.message || e)));
+// Shared song library, live from Firestore
+onSnapshot(collection(db, 'songs'),
+  snap => {
+    window.library = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    window.dispatchEvent(new CustomEvent('library-changed'));
+  },
+  e => console.warn('Library read failed:', e.code));
 
-window.aechordRequireSignIn = () => {
-  if (auth.currentUser) return Promise.resolve(auth.currentUser);
-  signInWithRedirect(auth, new GoogleAuthProvider());
-  return Promise.resolve(null);
-};
-</script>
-<script>
-(function(){
- const orig=page;
- let inSong=false;
- page=function(song){
-   if(!song&&inSong){history.back();return}
-   if(song&&!inSong)history.pushState({song:1},'');
-   inSong=!!song;
-   orig(song);
- };
- window.addEventListener('popstate',()=>{
-   if(inSong){inSong=false;orig(false)}
- });
-})();
+window.aechord = { get user() { return user; }, get isAdmin() { return isAdmin(); } };
 </script>
 </body></html>
