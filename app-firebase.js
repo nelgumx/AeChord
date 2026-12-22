@@ -143,6 +143,7 @@ function friendlyAuthError(err) {
   if (code === 'auth/invalid-email') return 'Please enter a valid email address.';
   if (code === 'auth/too-many-requests') return 'Too many attempts. Please wait a moment and try again.';
   if (code === 'auth/network-request-failed') return 'Network error. Please check your connection.';
+  if (code === 'auth/unauthorized-domain') return `Sign-in is not authorized for ${window.location.hostname} yet. Add it in Firebase Console → Authentication → Settings → Authorized domains.`;
   return err?.message || 'Authentication failed. Please try again.';
 }
 
@@ -263,7 +264,10 @@ async function handleAuthChange(user) {
 }
 
 async function init() {
-  const cfg = await fetch('/firebase-applet-config.json').then((r) => r.json());
+  const cfgUrl = new URL('./firebase-applet-config.json', import.meta.url);
+  const res = await fetch(cfgUrl, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`Could not load Firebase config (${res.status}) from ${cfgUrl.pathname}`);
+  const cfg = await res.json();
   app = initializeApp(cfg);
   auth = getAuth(app);
   // CRITICAL: always pass firestoreDatabaseId
@@ -305,6 +309,7 @@ const aeCloud = {
   },
 
   async signInGoogle() {
+    if (!auth) return { ok: false, error: 'Sign-in service is still loading or unavailable. Refresh the page and try again.' };
     try {
       const cred = await signInWithPopup(auth, googleProvider);
       return { ok: true, user: cred.user };
@@ -314,6 +319,7 @@ const aeCloud = {
   },
 
   async signInEmail(email, password) {
+    if (!auth) return { ok: false, error: 'Sign-in service is still loading or unavailable. Refresh the page and try again.' };
     try {
       const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
       return { ok: true, user: cred.user };
@@ -323,6 +329,7 @@ const aeCloud = {
   },
 
   async signUpEmail(email, password, displayName) {
+    if (!auth) return { ok: false, error: 'Sign-in service is still loading or unavailable. Refresh the page and try again.' };
     try {
       const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
       const cleanName = clampStr((displayName || '').trim(), LIMITS.DISPLAY_NAME);
@@ -337,6 +344,7 @@ const aeCloud = {
   },
 
   async resetPassword(email) {
+    if (!auth) return { ok: false, error: 'Sign-in service is still loading or unavailable. Refresh the page and try again.' };
     try {
       await sendPasswordResetEmail(auth, email.trim());
       return { ok: true };
@@ -346,7 +354,7 @@ const aeCloud = {
   },
 
   async resendVerification() {
-    if (!auth.currentUser) return { ok: false, error: 'Not signed in.' };
+    if (!auth?.currentUser) return { ok: false, error: 'Not signed in.' };
     try {
       await sendEmailVerification(auth.currentUser);
       return { ok: true };
@@ -356,7 +364,7 @@ const aeCloud = {
   },
 
   async reloadUser() {
-    if (!auth.currentUser) return { ok: false };
+    if (!auth?.currentUser) return { ok: false };
     try {
       await auth.currentUser.reload();
       await auth.currentUser.getIdToken(true);
@@ -369,7 +377,7 @@ const aeCloud = {
 
   async logout() {
     state.lastProfileSig = '';
-    await signOut(auth);
+    if (auth) await signOut(auth);
   },
 
   // --- Admin Song CRUD ---
