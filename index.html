@@ -103,6 +103,39 @@ dialog{border-radius:24px}
 #list{counter-reset:n}
 .item{counter-increment:n}
 .item::before{content:counter(n);min-width:28px;text-align:center;color:var(--soft)}
+#authbtn{flex:none;font-size:.82rem;font-weight:600;padding:5px 11px;border:1px solid var(--line);background:var(--bar);border-radius:999px;white-space:nowrap;min-width:auto!important;margin-left:2px}
+#authbtn.avatar{width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:var(--chord);border-color:var(--chord);color:#17130F;font-weight:700;font-size:.9rem}
+:root[data-accent] #authbtn.avatar{color:#fff}
+.auth-tabs{display:flex;gap:6px;margin:10px 0 14px;background:var(--bg);padding:4px;border-radius:999px;border:1px solid var(--line)}
+.auth-tabs button{flex:1;border:0;padding:7px 10px;background:none;font-size:.9rem;font-weight:600}
+.auth-tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.auth-google{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 14px;font-weight:600;background:var(--bar);border:1px solid var(--line)}
+.auth-divider{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--soft);font-size:.8rem}
+.auth-divider::before,.auth-divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.auth-field{display:block;text-align:left;margin:10px 0;font-size:.85rem;color:var(--soft)}
+.auth-field input{display:block;width:100%;margin-top:4px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--ink);font-size:.95rem}
+.auth-submit{width:100%;margin-top:12px;padding:11px;font-weight:700;background:#FF9F05;color:#17130F;border-color:#FF9F05}
+:root[data-accent] .auth-submit{background:var(--chord);border-color:var(--chord);color:#fff}
+.auth-link{background:none;border:0;padding:4px 8px;color:var(--chord);font-size:.85rem;text-decoration:underline}
+.auth-msg{font-size:.85rem;margin:8px 0 0;min-height:1.1em;color:var(--chord);text-align:left}
+.auth-msg.ok{color:#2F8A55}
+.auth-note{font-size:.85rem;color:var(--soft);margin:0 0 12px}
+.role-badge{display:inline-block;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:6px 0}
+.role-badge.admin{background:var(--chord);border-color:var(--chord);color:#17130F}
+:root[data-accent] .role-badge.admin{color:#fff}
+.notice-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--bar);border:1px solid var(--line);border-radius:14px;padding:9px 12px;margin:8px 0 4px;font-size:.85rem;color:var(--ink)}
+.notice-bar span{flex:1;min-width:160px}
+.notice-bar button{padding:5px 11px;font-size:.8rem;font-weight:600}
+.notice-bar button.primary{background:var(--chord);border-color:var(--chord);color:#17130F}
+:root[data-accent] .notice-bar button.primary{color:#fff}
+.guest-gate{border:1px solid var(--line);border-radius:18px;background:var(--bar);padding:20px 18px;margin:14px 0;text-align:center}
+.guest-gate p{margin:0 0 14px;color:var(--soft);font-size:.95rem}
+.guest-gate button{background:#FF9F05;color:#17130F;border-color:#FF9F05;font-weight:700}
+:root[data-accent] .guest-gate button{background:var(--chord);border-color:var(--chord);color:#fff}
+#delSong{margin-left:auto}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:.88rem;font-weight:600;z-index:50;box-shadow:0 6px 20px #0004;max-width:90vw;text-align:center}
+dialog#authdlg,dialog#acctdlg{width:min(360px,92vw);padding:22px}
+#authdlg h2,#acctdlg h2{margin:0 0 4px;font-size:1.3rem}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
@@ -153,7 +186,17 @@ dialog{border-radius:24px}
 <label class="opt">Color theme<select id="accent"><option value="">AeChord amber</option><option value="green">Green</option><option value="blue">Blue</option><option value="rose">Rose</option></select></label>
 <label class="opt">Song text size<input id="fs" type="range" min="11" max="31" step="2"></label>
 <label class="opt">Chord shapes<select id="instr"><option value="g">Guitar</option><option value="u">Ukulele</option></select></label>
+<div class="opt" id="importRow" hidden style="border-top:1px solid var(--line);margin-top:6px;padding-top:12px"><span>Chord-book hymns</span><button type="button" id="importHymnsBtn">Add hymns</button></div>
+<div class="opt" style="border-top:1px solid var(--line);margin-top:6px;padding-top:12px"><span>Copyright &amp; notice</span><button type="button" id="noticeOpen">View</button></div>
 <div class="row"><button id="setclose">Done</button></div>
+</dialog>
+<dialog id="noticedlg" aria-labelledby="noticeH" style="width:min(380px,92vw);padding:22px;text-align:left">
+<h2 id="noticeH" style="margin:0 0 10px;font-size:1.25rem;text-align:center">Copyright &amp; Use Notice</h2>
+<p style="font-size:.88rem;line-height:1.5;color:var(--soft);margin:0 0 10px">AeChord is provided solely as a non-commercial song library for our praise and worship team for learning, rehearsal, and music teaching. No fees or revenue are generated from this app.</p>
+<p style="font-size:.88rem;line-height:1.5;color:var(--soft);margin:0 0 10px">All lyrics, melodies, and arrangements remain the property of their respective songwriters and copyright holders. Public-domain hymns and original songs belong to their respective authors.</p>
+<p style="font-size:.88rem;line-height:1.5;color:var(--soft);margin:0 0 10px">Where copyrighted worship songs are used, teams are responsible for maintaining appropriate licensing (such as a church copyright license like CCLI).</p>
+<p style="font-size:.88rem;line-height:1.5;color:var(--soft);margin:0 0 14px">If you are a rights holder and would like a song credited, updated, or removed promptly, please email <a href="mailto:hertznel@gmail.com" style="color:var(--chord);font-weight:600">hertznel@gmail.com</a>.</p>
+<div class="row"><button type="button" id="noticeClose">Close</button></div>
 </dialog>
 <dialog id="popt" aria-labelledby="poh">
 <h2 id="poh">Print to PDF</h2>
@@ -168,6 +211,48 @@ dialog{border-radius:24px}
 <div class="row"><button id="prev" aria-label="Previous shape">‹</button><span id="count"></span><button id="next" aria-label="Next shape">›</button></div>
 <div class="row"><button id="strum">Play</button><button id="close">Close</button></div>
 </dialog>
+<dialog id="authdlg" aria-labelledby="authH">
+<h2 id="authH">Welcome to AeChord</h2>
+<p class="auth-note" id="authReason">Sign in to save favorites and create playlists.</p>
+<div class="auth-tabs" role="tablist">
+<button type="button" id="authTabIn" aria-pressed="true">Sign in</button>
+<button type="button" id="authTabUp" aria-pressed="false">Create account</button>
+</div>
+<button type="button" class="auth-google" id="authGoogle">
+<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" style="stroke:none;fill:none"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+Continue with Google
+</button>
+<div class="auth-divider">or with email</div>
+<form id="authForm" autocomplete="on">
+<label class="auth-field" id="authNameWrap" hidden>Display name<input id="authName" type="text" maxlength="100" placeholder="Your name" autocomplete="name"></label>
+<label class="auth-field">Email<input id="authEmail" type="email" required maxlength="254" placeholder="you@example.com" autocomplete="email"></label>
+<label class="auth-field">Password<input id="authPass" type="password" required minlength="6" maxlength="128" placeholder="At least 6 characters" autocomplete="current-password"></label>
+<button type="submit" class="auth-submit" id="authSubmit">Sign in</button>
+</form>
+<div class="auth-msg" id="authMsg" role="status"></div>
+<div class="row" style="justify-content:space-between;margin-top:10px">
+<button type="button" class="auth-link" id="authForgot">Forgot password?</button>
+<button type="button" id="authClose">Close</button>
+</div>
+</dialog>
+<dialog id="acctdlg" aria-labelledby="acctH">
+<h2 id="acctH">Account</h2>
+<div id="acctName" style="font-weight:700;font-size:1.1rem;margin-top:6px"></div>
+<div id="acctEmail" style="color:var(--soft);font-size:.9rem"></div>
+<div id="acctRole" class="role-badge">Member</div>
+<p class="auth-note" id="acctVerifyNote" hidden style="margin-top:10px">Please verify your email address to save favorites and create playlists.</p>
+<div class="row" id="acctVerifyActs" hidden>
+<button type="button" id="acctResend">Resend email</button>
+<button type="button" id="acctRefresh">I verified</button>
+</div>
+<div class="auth-msg" id="acctMsg" role="status"></div>
+<div class="row" style="margin-top:14px">
+<button type="button" id="acctOut">Sign out</button>
+<button type="button" id="acctClose">Done</button>
+</div>
+</dialog>
+<div id="toast" hidden role="status" aria-live="polite"></div>
+<script src="hymns-catalog.js?v=3"></script>
 <script>
 const $=id=>document.getElementById(id);
 const N=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],F={Db:'C#',Eb:'D#',Gb:'F#',Ab:'G#',Bb:'A#'};
@@ -187,10 +272,6 @@ D        E       C#m   F#m
 Sing it low, sing it high
 Bm       E       A
 Sing until the night`};
-let songs,cur=0,semis=0;
-try{songs=JSON.parse(localStorage.getItem('chordstand'))}catch(e){}
-if(!Array.isArray(songs)||!songs.length)songs=[{...demo}];
-const save=()=>{try{localStorage.setItem('chordstand',JSON.stringify(songs))}catch(e){}};
 // public domain hymns, first verse; [chord] marks where each chord falls
 const HYMNS=`Amazing Grace|John Newton, 1779
 A[G]mazing [G7]grace, how [C]sweet the [G]sound
@@ -246,8 +327,43 @@ And [D]pour con[G]tempt on [A]all my [D]pride
   return top+'\n'+words}).join('\n');
  return {title,artist,text};
 });
-let added;try{added=localStorage.getItem('chordstand-hymns')}catch(e){}
-if(!added){songs.push(...HYMNS.filter(h=>!songs.some(s=>s.title===h.title)));save();try{localStorage.setItem('chordstand-hymns','1')}catch(e){}}
+const normSongTitle=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const getCatalogHymns=()=>Array.isArray(window.CHORD_BOOK_HYMNS)?window.CHORD_BOOK_HYMNS:[];
+function buildSongList(cloudSongs){
+ const base=cloudSongs&&cloudSongs.length?cloudSongs.slice():STARTER_SONGS.slice();
+ const seen=new Set(base.map(s=>normSongTitle(s.title)));
+ const extra=getCatalogHymns().filter(h=>h&&h.title&&!seen.has(normSongTitle(h.title))).map((h,i)=>({...h,id:'book-'+i,isStarter:true,isCatalog:true}));
+ return base.concat(extra);
+}
+const STARTER_SONGS=[{...demo},...HYMNS.slice(0,9)].map((h,i)=>({...h,id:'starter-'+i,isStarter:true}));
+let songs=buildSongList([]),cur=0,semis=0;
+let cloudState={ready:false,user:null,isAdmin:false,isVerified:false,cloudSongs:[],usingStarterPreview:true,favoriteIds:new Set(),playlists:[]};
+const isAdmin=()=>Boolean(cloudState.isAdmin);
+const canSaveUserData=()=>Boolean(cloudState.user&&cloudState.isVerified);
+const save=()=>{};
+let toastTimer=0;
+function toast(msg,ms=2800){
+ const el=$('toast');if(!el)return;
+ el.textContent=msg;el.hidden=false;clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>{el.hidden=true},ms);
+}
+let saveTimer=0,dirtySongId=null;
+function flushSongSave(){
+ clearTimeout(saveTimer);saveTimer=0;
+ if(!dirtySongId||!isAdmin()||!window.aeCloud)return;
+ const s=songs.find(x=>x.id===dirtySongId);
+ const sid=dirtySongId;dirtySongId=null;
+ if(!s||s.isStarter)return;
+ window.aeCloud.updateSong(sid,{title:s.title,artist:s.artist,text:s.text})
+  .then(()=>toast('Saved to library',1600))
+  .catch(err=>{console.error(err);toast('Could not save song')});
+}
+function queueSongSave(s){
+ if(!isAdmin()||!s||s.isStarter)return;
+ dirtySongId=s.id;
+ clearTimeout(saveTimer);
+ saveTimer=setTimeout(flushSongSave,1000);
+}
 const idx=n=>N.indexOf(F[n]||n);
 const shift=c=>semis?c.replace(/[A-G][#b]?/g,n=>idx(n)<0?n:N[(idx(n)+semis+120)%12]):c;
 const conv=c=>{c=shift(c);return $('simple').ariaPressed==='true'?c.match(/^[A-G][#b]?(m(?!aj))?/)[0]:c};
@@ -255,7 +371,8 @@ const isChord=l=>l.trim()&&l.trim().split(/\s+/).every(t=>RE.test(t));
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function render(){
  const used=new Set();
- $('view').innerHTML=songs[cur].text.split('\n').map(l=>{
+ const curSong=songs[cur]||demo;
+ $('view').innerHTML=(curSong.text||'').split('\n').map(l=>{
   if(!isChord(l))return esc(l);
   let out='',len=0;
   for(const m of l.matchAll(/\S+/g)){
@@ -339,11 +456,11 @@ function show(){
  $('count').textContent=`${pos+1} of ${v.length}`;
  $('gtr').ariaPressed=String(inst==='g');$('uke').ariaPressed=String(inst==='u');
 }
-function open(e){
+function openChord(e){
  const el=e.target.closest('[data-c]');if(!el)return;
  chord=el.dataset.c;pos=0;show();$('pop').showModal();
 }
-for(const id of ['view','shapes']){$(id).onclick=open;$(id).onkeydown=e=>{if(e.key==='Enter')open(e)}}
+for(const id of ['view','shapes']){$(id).onclick=openChord;$(id).onkeydown=e=>{if(e.key==='Enter')openChord(e)}}
 $('prev').onclick=()=>{pos--;show()};$('next').onclick=()=>{pos++;show()};
 $('gtr').onclick=()=>{inst='g';pos=0;show()};$('uke').onclick=()=>{inst='u';pos=0;show()};
 $('close').onclick=()=>$('pop').close();
@@ -357,29 +474,52 @@ function size(){
 }
 function load(){
  semis=0;
- $('songs').replaceChildren(...songs.map((s,i)=>new Option(s.title||'Untitled',i)));
+ if(cur<0||cur>=songs.length)cur=0;
+ const s=songs[cur]||demo;
+ $('songs').replaceChildren(...songs.map((x,i)=>new Option(x.title||'Untitled',i)));
  $('songs').value=cur;
- for(const k of ['title','artist'])$(k).value=songs[cur][k];
- $('src').value=songs[cur].text;render();
+ for(const k of ['title','artist']){$(k).value=s[k]||'';$(k).readOnly=!isAdmin()||!!s.isStarter}
+ $('src').value=s.text||'';
+ $('edit').hidden=!isAdmin()||!!s.isStarter;
+ const delB=$('delSong');if(delB)delB.hidden=!isAdmin()||!!s.isStarter;
+ render();
 }
 const toggle=b=>b.ariaPressed=String(b.ariaPressed!=='true');
 function editing(on){
+ if(on&&!isAdmin()){toast('Only admins can edit songs');return}
+ if(on&&songs[cur]?.isStarter){toast('Publish starter songs first to edit them');return}
+ if(!on)flushSongSave();
  $('edit').ariaPressed=String(on);$('edit').textContent=on?'Done':'Edit';
  $('src').hidden=!on;$('view').hidden=on;
  if(on){ // bake the transpose into the text before editing
-  if(semis){songs[cur].text=songs[cur].text.split('\n').map(l=>isChord(l)?l.replace(/\S+/g,shift):l).join('\n');semis=0;save()}
+  if(semis){songs[cur].text=songs[cur].text.split('\n').map(l=>isChord(l)?l.replace(/\S+/g,shift):l).join('\n');semis=0;queueSongSave(songs[cur])}
   $('src').value=songs[cur].text}else render();
 }
 $('edit').onclick=()=>editing($('src').hidden);
-$('src').oninput=()=>{songs[cur].text=$('src').value;save()};
-for(const k of ['title','artist'])$(k).oninput=()=>{songs[cur][k]=$(k).value;if(k==='title')$('songs').options[cur].text=$(k).value||'Untitled';save()};
-$('songs').onchange=()=>{cur=+$('songs').value;editing(false);load()};
-$('new').onclick=()=>{songs.push({title:'',artist:'',text:''});cur=songs.length-1;save();load();editing(true)};
+$('src').oninput=()=>{if(!isAdmin()||songs[cur]?.isStarter)return;songs[cur].text=$('src').value;queueSongSave(songs[cur])};
+for(const k of ['title','artist'])$(k).oninput=()=>{if(!isAdmin()||songs[cur]?.isStarter)return;songs[cur][k]=$(k).value;if(k==='title')$('songs').options[cur].text=$(k).value||'Untitled';queueSongSave(songs[cur])};
+$('songs').onchange=()=>{flushSongSave();cur=+$('songs').value;editing(false);load()};
+$('new').onclick=async()=>{
+ if(!isAdmin()){openAuth('Sign in with an admin account to add songs.');return}
+ if(!window.aeCloud)return;
+ try{
+  const id=await window.aeCloud.createSong({title:'Untitled song',artist:'',text:''});
+  const idxNew=songs.findIndex(x=>x.id===id);
+  cur=idxNew>=0?idxNew:0;
+  page(true);load();editing(true);
+ }catch(err){console.error(err);toast('Could not create song')}
+};
 let armed;
-$('del').onclick=()=>{
+$('del').onclick=async()=>{
+ if(!isAdmin()||!songs[cur]||songs[cur].isStarter)return;
  if(!armed){$('del').textContent='Tap again to delete';armed=setTimeout(()=>{armed=0;$('del').textContent='Delete'},3000);return}
  clearTimeout(armed);armed=0;$('del').textContent='Delete';
- songs.splice(cur,1);if(!songs.length)songs=[{...demo}];cur=0;save();editing(false);load()};
+ try{
+  dirtySongId=null;clearTimeout(saveTimer);
+  await window.aeCloud.deleteSong(songs[cur].id);
+  cur=0;editing(false);page(false);toast('Song deleted');
+ }catch(err){console.error(err);toast('Could not delete song')}
+};
 $('up').onclick=()=>{semis++;render()};$('down').onclick=()=>{semis--;render()};
 $('simple').onclick=e=>{toggle(e.target);render()};
 $('fit').onclick=e=>{toggle(e.target);size()};
@@ -410,65 +550,105 @@ $('bpm').onchange=metro;
 $('tune').onchange=e=>{if(e.target.value)tone(+e.target.value,2.5);e.target.value=''};
 onresize=size;
 load();
-let tab='all',byTitle=false,menu=null,open_=null,picking=false,making=false,lists;
-try{lists=JSON.parse(localStorage.getItem('chordstand-lists'))}catch(e){}
-if(!Array.isArray(lists))lists=[];
-const saveLists=()=>{try{localStorage.setItem('chordstand-lists',JSON.stringify(lists))}catch(e){}};
-const inList=(s,n)=>(s.lists||[]).includes(n);
-const setList=(s,n,on)=>{s.lists=(s.lists||[]).filter(x=>x!==n);if(on)s.lists.push(n);save()};
-const box=(s,p)=>`<label class="pick"><input type="checkbox" data-a="pl" data-i="${songs.indexOf(s)}" data-p="${p}" ${inList(s,lists[p].name)?'checked':''}>`;
+let tab='all',byTitle=false,menu=null,open_=null,picking=false,making=false,lists=[];
+const isFav=s=>Boolean(s&&s.id&&cloudState.favoriteIds.has(s.id));
+const inList=(s,p)=>Boolean(s&&p&&Array.isArray(p.songIds)&&p.songIds.includes(s.id));
+const box=(s,p)=>`<label class="pick"><input type="checkbox" data-a="pl" data-i="${songs.indexOf(s)}" data-p="${p}" ${inList(s,lists[p])?'checked':''}>`;
+function guestGate(msg){
+ return `<div class="guest-gate"><p>${esc(msg)}</p><button type="button" data-a="signin">Sign in / Create account</button></div>`;
+}
 function playlists(l){
+ if(!cloudState.user)return guestGate('Sign in or create an account to build and save playlists.');
+ if(!cloudState.isVerified)return `<div class="guest-gate"><p>Verify your email address to create and manage playlists.</p><button type="button" data-a="account">Open account</button></div>`;
  if(open_===null){
-  return (making?`<input id="pname" placeholder="Playlist name" aria-label="Playlist name"><input id="pnote" placeholder="Description (optional)" aria-label="Description"><div class="row"><button data-a="create">Create playlist</button><button data-a="cancel">Cancel</button></div>`:'<button class="pl" data-a="making">+ Create new playlist</button>')+
-   lists.map((p,n)=>`<button class="pl" data-a="show" data-p="${n}"><span>${att(p.name)}<small>${att(p.note)}</small></span><span>${songs.filter(s=>inList(s,p.name)).length}</span></button>`).join('');
+  return (making?`<input id="pname" maxlength="100" placeholder="Playlist name" aria-label="Playlist name"><input id="pnote" maxlength="300" placeholder="Description (optional)" aria-label="Description"><div class="row"><button data-a="create">Create playlist</button><button data-a="cancel">Cancel</button></div>`:'<button class="pl" data-a="making">+ Create new playlist</button>')+
+   (lists.map((p,n)=>`<button class="pl" data-a="show" data-p="${n}"><span>${att(p.name)}<small>${att(p.note)}</small></span><span>${songs.filter(s=>inList(s,p)).length}</span></button>`).join('')||'<p class="auth-note" style="margin-top:16px">No playlists yet. Create one above.</p>');
  }
- const p=lists[open_],mine=l.filter(s=>inList(s,p.name));
+ const p=lists[open_];
+ if(!p){open_=null;return playlists(l)}
+ const mine=l.filter(s=>inList(s,p));
+ const cloudOnly=l.filter(s=>!s.isStarter);
  return `<div class="row"><button data-a="lists">‹ Playlists</button><button data-a="picking">${picking?'Done':'Add songs'}</button><button data-a="drop">Delete playlist</button><button class="printpl">Print playlist</button></div><h3>${att(p.name)}</h3>`+
-  (picking?l.map(s=>box(s,open_)+`${att(s.title)||'Untitled'}</label>`).join(''):mine.map(row).join('')||'No songs here yet. Tap Add songs.');
+  (picking?(cloudOnly.map(s=>box(s,open_)+`${att(s.title)||'Untitled'}</label>`).join('')||'<p class="auth-note" style="margin-top:12px">No published songs available yet.</p>'):mine.map(row).join('')||'No songs here yet. Tap Add songs.');
 }
 const att=s=>esc(s||'').replace(/"/g,'&quot;');
 function row(s){
- const i=songs.indexOf(s);
- return `<div class="item"><button class="open" data-a="open" data-i="${i}">${att(s.title)||'Untitled'}<small>${att(s.artist)||'Unknown artist'}</small></button><button class="heart" data-a="fav" data-i="${i}" aria-label="Favorite" aria-pressed="${!!s.fav}" style="background:none;color:var(--chord)">${s.fav?'♥':'♡'}</button><button data-a="menu" data-i="${i}" aria-label="More">⋮</button></div>`+(menu===s?`<div class="row"><button data-a="edit" data-i="${i}">Edit</button><button data-a="remove" data-i="${i}">Delete song</button></div>`+lists.map((p,n)=>box(s,n)+`In ${att(p.name)}</label>`).join(''):'');
+ const i=songs.indexOf(s),fav=isFav(s),hasMenu=(canSaveUserData()&&lists.length>0&&!s.isStarter)||(isAdmin()&&!s.isStarter);
+ return `<div class="item"><button class="open" data-a="open" data-i="${i}">${att(s.title)||'Untitled'}<small>${att(s.artist)||'Unknown artist'}</small></button><button class="heart" data-a="fav" data-i="${i}" aria-label="Favorite" aria-pressed="${fav}" style="background:none;color:var(--chord)">${fav?'♥':'♡'}</button>${hasMenu?`<button data-a="menu" data-i="${i}" aria-label="More">⋮</button>`:''}</div>`+(menu===s&&hasMenu?`<div class="row">${isAdmin()&&!s.isStarter?`<button data-a="edit" data-i="${i}">Edit</button><button data-a="remove" data-i="${i}">Delete song</button>`:''}</div>`+(canSaveUserData()&&!s.isStarter?lists.map((p,n)=>box(s,n)+`In ${att(p.name)}</label>`).join(''):''):'');
 }
 function list(){
  const q=$('q').value.trim().toLowerCase();
- let l=[...songs].reverse().filter(s=>(s.title+' '+s.artist).toLowerCase().includes(q)&&(tab!=='fav'||s.fav));
+ let l=[...songs].filter(s=>((s.title||'')+' '+(s.artist||'')).toLowerCase().includes(q)&&(tab!=='fav'||isFav(s)));
  const by=$('sort').value;
- if(by!=='date')l.sort((a,b)=>by==='song'?a.title.localeCompare(b.title):(a.artist||'').localeCompare(b.artist||''));
+ if(by==='song')l.sort((a,b)=>(a.title||'').localeCompare(b.title||''));
+ else if(by==='artist')l.sort((a,b)=>(a.artist||'').localeCompare(b.artist||''));
  if(tab==='lists'){$('list').innerHTML=playlists(l);return}
+ if(tab==='fav'&&!cloudState.user){$('list').innerHTML=guestGate('Sign in or create an account to save your favorite songs.');return}
+ if(tab==='fav'&&!cloudState.isVerified){$('list').innerHTML=`<div class="guest-gate"><p>Verify your email address to save favorite songs.</p><button type="button" data-a="account">Open account</button></div>`;return}
  let html=l.map(row).join('');
  if(tab==='artists')html=[...new Set(l.map(s=>s.artist||'Unknown artist'))].sort().map(a=>`<h3>${att(a)}</h3>`+l.filter(s=>(s.artist||'Unknown artist')===a).map(row).join('')).join('');
- $('list').innerHTML=html||(tab==='fav'&&!q?'Tap a heart to add a favorite.':'No songs found. Try another word or add a new song.');
+ $('list').innerHTML=html||(tab==='fav'&&!q?'Tap a heart to add a favorite.':isAdmin()?'No songs found. Try another word or tap + to add a song.':'No songs found. Try another word.');
 }
 function page(song){
  if(scroll)$('play').onclick();
+ if(!song)flushSongSave();
  $('lib').hidden=song;document.querySelector('main').hidden=!song;document.querySelector('footer').hidden=!song;
  window.scrollTo(0,0);
  if(song)load();else{menu=null;list()}
 }
-$('list').onclick=e=>{
+$('list').onclick=async e=>{
  const b=e.target.closest('[data-a]');if(!b)return;
  const s=songs[+b.dataset.i],a=b.dataset.a,p=+b.dataset.p;
- if(a==='pl')setList(s,lists[p].name,b.checked);
- else if(a==='making')making=true;
+ if(a==='signin'){openAuth();return}
+ if(a==='account'){openAccount();return}
+ if(a==='pl'){
+  if(!canSaveUserData()){b.checked=!b.checked;openAuth('Sign in to manage playlists.');return}
+  if(!s||s.isStarter){b.checked=false;toast('This starter song is not published to the cloud yet.');return}
+  try{await window.aeCloud.setPlaylistSong(lists[p].id,s.id,b.checked)}
+  catch(err){b.checked=!b.checked;toast(err?.message||'Could not update playlist')}
+  return;
+ }
+ else if(a==='making'){
+  if(!cloudState.user){openAuth('Sign in to create playlists.');return}
+  if(!cloudState.isVerified){openAccount();return}
+  making=true;
+ }
  else if(a==='cancel')making=false;
  else if(a==='create'){
   const name=$('pname').value.trim();
-  if(!name||lists.some(x=>x.name===name)){$('pname').value='';$('pname').placeholder='Type a new, unused name';return}
-  lists.push({name,note:$('pnote').value.trim()});saveLists();making=false;open_=lists.length-1;picking=true}
+  if(!name||lists.some(x=>x.name.toLowerCase()===name.toLowerCase())){$('pname').value='';$('pname').placeholder='Type a new, unused name';return}
+  try{
+   const plId=await window.aeCloud.createPlaylist(name,$('pnote').value.trim());
+   making=false;open_=lists.findIndex(x=>x.id===plId);picking=true;toast('Playlist created');
+  }catch(err){toast(err?.message||'Could not create playlist')}
+  list();return;
+ }
  else if(a==='show'){open_=p;picking=false}
  else if(a==='lists')open_=null;
  else if(a==='picking')picking=!picking;
  else if(a==='drop'){
   if(b.textContent!=='Tap again to delete'){b.textContent='Tap again to delete';return}
-  const n=lists[open_].name;songs.forEach(x=>setList(x,n,false));lists.splice(open_,1);saveLists();open_=null}
- else if(a==='fav'){s.fav=!s.fav;save()}
+  try{await window.aeCloud.deletePlaylist(lists[open_].id);open_=null;toast('Playlist deleted')}
+  catch(err){toast('Could not delete playlist')}
+  list();return;
+ }
+ else if(a==='fav'){
+  if(!cloudState.user){openAuth('Sign in or create an account to save favorites.');return}
+  if(!cloudState.isVerified){openAccount();toast('Verify your email to save favorites.');return}
+  if(!s||s.isStarter){toast(isAdmin()?'Tap Add hymns at the top to save this hymn first.':'This song is not saved to the cloud library yet.');return}
+  try{await window.aeCloud.setFavorite(s.id,!isFav(s))}
+  catch(err){toast('Could not update favorite')}
+  return;
+ }
  else if(a==='menu')menu=menu===s?null:s;
  else if(a==='remove'){
+  if(!isAdmin()||!s||s.isStarter){toast('Only admins can delete songs.');return}
   if(b.textContent!=='Tap again to delete'){b.textContent='Tap again to delete';return}
-  songs.splice(+b.dataset.i,1);if(!songs.length)songs=[{...demo}];cur=0;menu=null;save()}
- else{cur=+b.dataset.i;editing(false);page(true);if(a==='edit')editing(true);return}
+  try{await window.aeCloud.deleteSong(s.id);cur=0;menu=null;toast('Song deleted')}
+  catch(err){toast('Could not delete song')}
+  return;
+ }
+ else{cur=+b.dataset.i;editing(false);page(true);if(a==='edit'&&isAdmin()&&!songs[cur]?.isStarter)editing(true);return}
  list();
 };
 $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;open_=null;picking=making=false;for(const x of $('tabs').children)x.ariaPressed=String(x===b);list()};
@@ -522,7 +702,7 @@ $('pno').onclick=()=>$('popt').close();
 printBtn.onclick=()=>{const s=songs[cur];ask([{title:s.title,artist:s.artist,text:$('src').hidden?$('view').textContent:$('src').value}],s.title)};
 $('list').addEventListener('click',e=>{
  const b=e.target.closest('.printpl');if(!b)return;
- const p=lists[open_],items=songs.filter(s=>inList(s,p.name));
+ const p=lists[open_],items=songs.filter(s=>inList(s,p));
  if(!items.length){b.textContent='Add songs first';return}
  ask(items,p.name);
 });
@@ -560,7 +740,7 @@ function apply(k,v){
  if(k==='instr'&&v)inst=v;
 }
 for(const k of ['accent','px','instr'])apply(k,get(k));
-document.querySelectorAll('.gear').forEach(b=>b.onclick=()=>{$('mode').value=get('theme');$('accent').value=get('accent');$('fs').value=px;$('instr').value=inst;$('set').showModal()});
+document.querySelectorAll('.gear').forEach(b=>b.onclick=()=>{$('mode').value=get('theme');$('accent').value=get('accent');$('fs').value=px;$('instr').value=inst;updateImportUI();$('set').showModal()});
 for(const [id,k] of [['mode','theme'],['accent','accent'],['fs','px'],['instr','instr']])$(id).oninput=()=>{put(k,$(id).value);apply(k,$(id).value)};
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 const icon=()=>{$('modebtn').textContent=isDark()?'☀︎':'☾';$('modebtn').ariaLabel=isDark()?'Switch to light mode':'Switch to dark mode'};
@@ -569,6 +749,9 @@ $('mode').addEventListener('input',icon);
 setTimeout(icon);
 $('go').onclick=()=>{list();$('q').focus()};
 $('setclose').onclick=()=>$('set').close();
+$('noticeOpen').onclick=()=>{$('set').close();$('noticedlg').showModal()};
+$('noticeClose').onclick=()=>$('noticedlg').close();
+$('noticedlg').onclick=e=>{if(e.target===$('noticedlg'))$('noticedlg').close()};
 const root=document.documentElement;
 const dark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
 const label=()=>document.querySelectorAll('.theme').forEach(b=>b.textContent=dark()?'☀ Light mode':'☾ Dark mode');
@@ -576,10 +759,264 @@ try{const t=localStorage.getItem('chordstand-theme');if(t)root.dataset.theme=t}c
 document.querySelectorAll('.theme').forEach(b=>b.onclick=()=>{const t=dark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('chordstand-theme',t)}catch(e){}label()});
 label();
 $('back').onclick=()=>{editing(false);page(false)};
-$('add').onclick=()=>{page(true);$('new').onclick()};
+$('add').onclick=()=>{if(!isAdmin()){openAuth('Only admins can add songs.');return}$('new').onclick()};
+$('add').hidden=true;
+
+// Insert Delete button in editor toolbar for admins only
+const delSongBtn=document.createElement('button');
+delSongBtn.id='delSong';delSongBtn.textContent='Delete';delSongBtn.hidden=true;
+printBtn.after(delSongBtn);
+delSongBtn.onclick=async()=>{
+ if(!isAdmin()||!songs[cur]||songs[cur].isStarter)return;
+ if(delSongBtn.textContent!=='Tap again'){delSongBtn.textContent='Tap again';setTimeout(()=>{delSongBtn.textContent='Delete'},3000);return}
+ delSongBtn.textContent='Delete';
+ try{dirtySongId=null;clearTimeout(saveTimer);await window.aeCloud.deleteSong(songs[cur].id);cur=0;editing(false);page(false);toast('Song deleted')}
+ catch(err){toast('Could not delete song')}
+};
+
+// Insert Sign in / Account button in top bar + status banner slot
+const authBtn=document.createElement('button');
+authBtn.id='authbtn';authBtn.textContent='Sign in';authBtn.ariaLabel='Sign in or account';
+$('modebtn').after(authBtn);
+const noticeSlot=document.createElement('div');
+noticeSlot.id='noticeSlot';
+$('libpin').append(noticeSlot);
+
+let authMode='in';
+function setAuthMode(mode){
+ authMode=mode;
+ $('authTabIn').ariaPressed=String(mode==='in');
+ $('authTabUp').ariaPressed=String(mode==='up');
+ $('authNameWrap').hidden=mode!=='up';
+ $('authSubmit').textContent=mode==='up'?'Create account':'Sign in';
+ $('authPass').autocomplete=mode==='up'?'new-password':'current-password';
+ $('authForgot').hidden=mode==='up';
+ $('authMsg').textContent='';$('authMsg').className='auth-msg';
+}
+function openAuth(reason){
+ if(reason)$('authReason').textContent=reason;
+ else $('authReason').textContent='Sign in to save favorites and create playlists.';
+ setAuthMode('in');
+ $('authdlg').showModal();
+}
+function openAccount(){
+ const u=cloudState.user;if(!u)return openAuth();
+ $('acctName').textContent=u.displayName||(u.email?u.email.split('@')[0]:'AeChord Player');
+ $('acctEmail').textContent=u.email||'';
+ $('acctRole').textContent=isAdmin()?'Admin':(cloudState.isVerified?'Member':'Unverified');
+ $('acctRole').className='role-badge'+(isAdmin()?' admin':'');
+ $('acctVerifyNote').hidden=cloudState.isVerified;
+ $('acctVerifyActs').hidden=cloudState.isVerified;
+ $('acctMsg').textContent='';$('acctMsg').className='auth-msg';
+ $('acctdlg').showModal();
+}
+authBtn.onclick=()=>cloudState.user?openAccount():openAuth();
+$('authTabIn').onclick=()=>setAuthMode('in');
+$('authTabUp').onclick=()=>setAuthMode('up');
+$('authClose').onclick=()=>$('authdlg').close();
+$('authdlg').onclick=e=>{if(e.target===$('authdlg'))$('authdlg').close()};
+$('acctClose').onclick=()=>$('acctdlg').close();
+$('acctdlg').onclick=e=>{if(e.target===$('acctdlg'))$('acctdlg').close()};
+
+$('authGoogle').onclick=async()=>{
+ $('authMsg').textContent='';$('authMsg').className='auth-msg';
+ const res=await window.aeCloud?.signInGoogle();
+ if(!res?.ok){if(res?.error)$('authMsg').textContent=res.error;return}
+ $('authdlg').close();
+ toast('Signed in with Google');
+};
+$('authForm').onsubmit=async e=>{
+ e.preventDefault();
+ $('authMsg').textContent='';$('authMsg').className='auth-msg';
+ const email=$('authEmail').value.trim(),pass=$('authPass').value,name=$('authName').value.trim();
+ $('authSubmit').disabled=true;
+ const res=authMode==='up'
+  ?await window.aeCloud?.signUpEmail(email,pass,name)
+  :await window.aeCloud?.signInEmail(email,pass);
+ $('authSubmit').disabled=false;
+ if(!res?.ok){$('authMsg').textContent=res?.error||'Could not complete request.';return}
+ if(authMode==='up'&&res.needsVerification){
+  $('authdlg').close();
+  toast('Account created! Check your email to verify.',4500);
+ }else{
+  $('authdlg').close();
+  toast(authMode==='up'?'Account created!':'Welcome back!');
+ }
+ $('authPass').value='';
+};
+$('authForgot').onclick=async()=>{
+ const email=$('authEmail').value.trim();
+ if(!email){$('authMsg').textContent='Enter your email above first.';return}
+ const res=await window.aeCloud?.resetPassword(email);
+ if(!res?.ok){$('authMsg').textContent=res?.error||'Could not send reset email.';return}
+ $('authMsg').className='auth-msg ok';
+ $('authMsg').textContent='Password reset email sent.';
+};
+$('acctResend').onclick=async()=>{
+ const res=await window.aeCloud?.resendVerification();
+ $('acctMsg').className=res?.ok?'auth-msg ok':'auth-msg';
+ $('acctMsg').textContent=res?.ok?'Verification email sent!':(res?.error||'Could not send email.');
+};
+$('acctRefresh').onclick=async()=>{
+ const res=await window.aeCloud?.reloadUser();
+ if(res?.verified){$('acctdlg').close();toast('Email verified!')}
+ else{$('acctMsg').className='auth-msg';$('acctMsg').textContent='Still waiting for verification. Check your inbox.'}
+};
+$('acctOut').onclick=async()=>{
+ flushSongSave();
+ await window.aeCloud?.logout();
+ $('acctdlg').close();
+ toast('Signed out');
+};
+
+function countChordLines(text){
+ return String(text||'').split('\n').filter(isChord).length;
+}
+function getMissingHymns(){
+ const existing=new Set((cloudState.cloudSongs||[]).map(s=>normSongTitle(s.title)));
+ return getCatalogHymns().filter(h=>h&&h.title&&!existing.has(normSongTitle(h.title)));
+}
+function getOutdatedHymns(){
+ const byTitle=new Map();
+ for(const s of (cloudState.cloudSongs||[])){
+  const k=normSongTitle(s.title);
+  if(k&&!byTitle.has(k))byTitle.set(k,s);
+ }
+ const out=[];
+ for(const h of getCatalogHymns()){
+  const saved=byTitle.get(normSongTitle(h.title));
+  if(!saved||!saved.id||saved.isStarter)continue;
+  if(countChordLines(saved.text)<countChordLines(h.text)){
+   out.push({id:saved.id,title:saved.title,text:h.text});
+  }
+ }
+ return out;
+}
+let hymnNoticeDismissed=false,hymnUpdateDismissed=false,hymnImporting=false;
+function updateImportUI(){
+ const row=$('importRow'),btn=$('importHymnsBtn');
+ if(!row||!btn)return;
+ const cat=getCatalogHymns();
+ row.hidden=!isAdmin()||!cat.length;
+ if(row.hidden||hymnImporting)return;
+ const miss=getMissingHymns().length;
+ const out=getOutdatedHymns().length;
+ if(out>0){
+  btn.disabled=false;
+  btn.textContent=`Update chords (${out})`;
+ }else if(miss>0){
+  btn.disabled=false;
+  btn.textContent=`Add (${miss})`;
+ }else{
+  btn.disabled=true;
+  btn.textContent='All up to date';
+ }
+}
+async function runHymnImport(btn){
+ if(hymnImporting||!isAdmin()||!window.aeCloud)return;
+ const miss=getMissingHymns();
+ if(!miss.length){toast('All chord-book hymns are already in your library');updateImportUI();renderNotice();return}
+ hymnImporting=true;
+ const setBtns=$('importHymnsBtn'),nBtn=$('nImport');
+ for(const b of [btn,setBtns,nBtn]){if(b){b.disabled=true;b.textContent=`Adding 0/${miss.length}...`}}
+ try{
+  const res=await window.aeCloud.importHymnsBatch(miss,(done,total)=>{
+   for(const b of [btn,setBtns,nBtn]){if(b)b.textContent=`Adding ${done}/${total}...`}
+  });
+  hymnImporting=false;
+  updateImportUI();renderNotice();
+  if(res.added>0)toast(`Added ${res.added} hymns to your library`+(res.skipped?` (${res.skipped} already saved)`:''),4000);
+  else toast('All chord-book hymns are already in your library');
+ }catch(err){
+  hymnImporting=false;
+  console.error(err);
+  updateImportUI();renderNotice();
+  toast('Could not import hymns. Please try again.',4000);
+ }
+}
+async function runHymnChordUpdate(btn){
+ if(hymnImporting||!isAdmin()||!window.aeCloud)return;
+ const out=getOutdatedHymns();
+ if(!out.length){toast('All saved hymns already have full chords');updateImportUI();renderNotice();return}
+ hymnImporting=true;
+ const setBtns=$('importHymnsBtn'),uBtn=$('nUpdateChords');
+ for(const b of [btn,setBtns,uBtn]){if(b){b.disabled=true;b.textContent=`Updating 0/${out.length}...`}}
+ try{
+  const res=await window.aeCloud.updateHymnChordsBatch(out,(done,total)=>{
+   for(const b of [btn,setBtns,uBtn]){if(b)b.textContent=`Updating ${done}/${total}...`}
+  });
+  hymnImporting=false;
+  updateImportUI();renderNotice();
+  if(!document.querySelector('main').hidden)load();
+  toast(`Updated chords on ${res.updated} hymn${res.updated===1?'':'s'}`,4000);
+ }catch(err){
+  hymnImporting=false;
+  console.error(err);
+  updateImportUI();renderNotice();
+  toast('Could not update hymn chords. Please try again.',4000);
+ }
+}
+$('importHymnsBtn').onclick=()=>{
+ if(getOutdatedHymns().length>0)runHymnChordUpdate($('importHymnsBtn'));
+ else runHymnImport($('importHymnsBtn'));
+};
+
+function renderNotice(){
+ const outdated=isAdmin()?getOutdatedHymns():[];
+ const missing=isAdmin()?getMissingHymns():[];
+ if(cloudState.user&&!cloudState.isVerified){
+  noticeSlot.innerHTML=`<div class="notice-bar"><span>Verify your email to save favorites & playlists.</span><button type="button" id="nVerify">Verify</button></div>`;
+  $('nVerify').onclick=openAccount;
+ }else if(isAdmin()&&outdated.length>0&&!hymnUpdateDismissed){
+  noticeSlot.innerHTML=`<div class="notice-bar"><span>${outdated.length} saved hymn${outdated.length===1?'':'s'} missing chords on later verses.</span><div style="display:flex;gap:6px"><button type="button" id="nUpdateLater">Later</button><button type="button" class="primary" id="nUpdateChords">Update chords</button></div></div>`;
+  $('nUpdateLater').onclick=()=>{hymnUpdateDismissed=true;renderNotice()};
+  $('nUpdateChords').onclick=()=>runHymnChordUpdate($('nUpdateChords'));
+ }else if(isAdmin()&&missing.length>0&&!hymnNoticeDismissed){
+  noticeSlot.innerHTML=`<div class="notice-bar"><span>${missing.length} hymn${missing.length===1?'':'s'} from your chord book ready to add.</span><div style="display:flex;gap:6px"><button type="button" id="nImportLater">Later</button><button type="button" class="primary" id="nImport">Add hymns</button></div></div>`;
+  $('nImportLater').onclick=()=>{hymnNoticeDismissed=true;renderNotice()};
+  $('nImport').onclick=()=>runHymnImport($('nImport'));
+ }else if(isAdmin()&&cloudState.usingStarterPreview){
+  noticeSlot.innerHTML=`<div class="notice-bar"><span>Showing starter preview. Publish to cloud to edit & enable favorites.</span><button type="button" class="primary" id="nSeed">Publish starter songs</button></div>`;
+  $('nSeed').onclick=async()=>{
+   const b=$('nSeed');b.disabled=true;b.textContent='Publishing...';
+   try{const n=await window.aeCloud.seedStarterSongs(STARTER_SONGS);toast(`Published ${n} starter songs`)}
+   catch(err){b.disabled=false;b.textContent='Publish starter songs';toast('Could not publish songs')}
+  };
+ }else{
+  noticeSlot.innerHTML='';
+ }
+}
+
+function syncFromCloud(next){
+ cloudState=next;
+ songs=buildSongList(next.cloudSongs);
+ lists=next.playlists||[];
+ $('add').hidden=!isAdmin();
+ if(next.user){
+  const label=(next.user.displayName||next.user.email||'U').trim()[0].toUpperCase();
+  authBtn.textContent=label;authBtn.className='avatar';
+  authBtn.title=(next.user.displayName||next.user.email)+(isAdmin()?' (Admin)':'');
+  authBtn.ariaLabel='Account';
+ }else{
+  authBtn.textContent='Sign in';authBtn.className='';authBtn.title='Sign in or create account';authBtn.ariaLabel='Sign in';
+ }
+ updateImportUI();
+ renderNotice();
+ list();
+ if(!document.querySelector('main').hidden){
+  if(cur>=songs.length)cur=0;
+  for(const k of ['title','artist'])$(k).readOnly=!isAdmin()||!!songs[cur]?.isStarter;
+  $('edit').hidden=!isAdmin()||!!songs[cur]?.isStarter;
+  delSongBtn.hidden=!isAdmin()||!!songs[cur]?.isStarter;
+ }
+}
 list();
+const waitCloud=setInterval(()=>{
+ if(window.aeCloud){clearInterval(waitCloud);window.aeCloud.subscribe(syncFromCloud)}
+},50);
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+<script type="module" src="app-firebase.js?v=3"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});</script>
 <script>
 (function(){
  const d=document.getElementById('inst'),yes=document.getElementById('instYes'),no=document.getElementById('instNo');

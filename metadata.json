@@ -1,0 +1,8 @@
+{
+  "name": "AeChord",
+  "description": "A chord sheet app for guitar and ukulele: transpose, playlists, auto-scroll, metronome, tuning tones and PDF export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

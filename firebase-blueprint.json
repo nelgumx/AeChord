@@ -1,0 +1,176 @@
+{
+  "entities": {
+    "Song": {
+      "title": "Song",
+      "description": "Shared chord sheet in the public AeChord library. Readable by everyone including guests; writable only by verified admins.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Display title of the song.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "artist": {
+          "type": "string",
+          "description": "Artist or composer name.",
+          "maxLength": 160
+        },
+        "text": {
+          "type": "string",
+          "description": "Chord sheet lyrics and chord lines.",
+          "maxLength": 50000
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "UID of the admin who created the song.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the song was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the song was last updated."
+        }
+      },
+      "required": ["title", "artist", "text", "createdBy", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private profile record for an authenticated user (PII isolated to owner and admins).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "description": "User email address.",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Optional display name.",
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted admin marker document. Read-only from client SDKs; managed via Firebase Console.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether admin access is enabled."
+        }
+      },
+      "required": ["enabled"]
+    },
+    "Favorite": {
+      "title": "Favorite",
+      "description": "A song marked as favorite by an authenticated verified user.",
+      "type": "object",
+      "properties": {
+        "songId": {
+          "type": "string",
+          "description": "ID of the referenced song document in /songs.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the user who owns this favorite.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when favorited."
+        }
+      },
+      "required": ["songId", "ownerId", "createdAt"]
+    },
+    "Playlist": {
+      "title": "Playlist",
+      "description": "A personal playlist owned by an authenticated verified user.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Playlist name.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional playlist description.",
+          "maxLength": 300
+        },
+        "songIds": {
+          "type": "array",
+          "description": "Bounded list (max 100) of song document IDs included in this playlist."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the user who owns this playlist.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the playlist was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the playlist was last updated."
+        }
+      },
+      "required": ["name", "note", "songIds", "ownerId", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/songs/{songId}": {
+      "schema": { "$ref": "Song" },
+      "description": "Publicly readable song catalog; create/update/delete restricted to verified admins."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Private user profile containing PII (email); readable/writable only by owner or admin."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "AdminRecord" },
+      "description": "Trusted admin UID registry; client writes forbidden."
+    },
+    "/users/{userId}/favorites/{songId}": {
+      "schema": { "$ref": "Favorite" },
+      "description": "Per-user favorite songs referencing /songs/{songId}; owner-only access."
+    },
+    "/users/{userId}/playlists/{playlistId}": {
+      "schema": { "$ref": "Playlist" },
+      "description": "Per-user playlists with bounded songIds array; owner-only access."
+    }
+  }
+}
