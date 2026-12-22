@@ -644,7 +644,7 @@ document.getElementById("modebtn").before(authBtn);
 
 authBtn.onclick = () => {
   if (auth.currentUser) return signOut(auth);
-  signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert("Sign-in failed: " + e.code));
+  signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert("Sign-in failed: " + (e.code || e.message || e)));
 };
 
 onAuthStateChanged(auth, user => {
