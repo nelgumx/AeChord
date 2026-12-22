@@ -599,4 +599,26 @@ list();
  window.addEventListener('appinstalled',()=>d.close());
 })();
 </script>
+
+
+
+<script>
+(function(){
+ const orig=page;
+ let inSong=false;
+ page=function(song){
+   if(!song&&inSong){history.back();return}
+   if(song&&!inSong)history.pushState({song:1},'');
+   inSong=!!song;
+   orig(song);
+ };
+ window.addEventListener('popstate',()=>{
+   if(inSong){inSong=false;orig(false)}
+ });
+})();
+</script>
+
+
+
+ 
 </body></html>
