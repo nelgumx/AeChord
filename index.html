@@ -157,16 +157,50 @@ dialog#authdlg,dialog#acctdlg{width:min(360px,92vw);padding:22px}
 #libpin .top{gap:8px;padding:2px 0}
 #libpin .top #filt{padding:6px 8px;border-radius:999px;cursor:pointer}
 /* Desktop-only elements hidden on mobile */
-#deskBrand,#deskCount,#railHead,#keyOffset{display:none}
+#deskBrand,#deskCount,#railHead,#keyOffset,#sideResizer,.desk-metro,.foot-sep,.bpm-lbl{display:none}
 #stage,#sheetPane,#rail{display:contents}
 #titleBlock{flex:1;min-width:0;display:flex;flex-direction:column}
+/* Keep Title & Artist strictly non-editable unless Edit mode is active */
+#pin:not(.is-editing) #title,#pin:not(.is-editing) #artist{pointer-events:none;outline:none!important;border:0!important;box-shadow:none!important;cursor:default}
+#pin.is-editing #title,#pin.is-editing #artist{pointer-events:auto;background:var(--bar);border:1px solid var(--line);border-radius:10px;padding:4px 10px;cursor:text}
+#pin.is-editing #title:focus,#pin.is-editing #artist:focus{border-color:var(--chord);outline:none}
+#pin.is-editing #artist{margin-top:6px}
+/* Mobile footer metronome chip */
+.foot-scroll{display:contents}
+.foot-metro{display:contents}
+.metro-step{display:inline-flex;align-items:center;gap:0;flex:none}
+#bpmDown,#bpmUp{display:none}
+#bpm{display:none}
+.bpm-readout{display:inline-flex;align-items:baseline;gap:3px;height:34px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--bar);font-size:.86rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+.bpm-readout small{font-size:.66rem;font-weight:600;color:var(--soft)}
+/* Metronome dialog */
+dialog#metrodlg{width:min(340px,92vw);padding:22px}
+#metrodlg h2{margin:0 0 12px;font-size:1.25rem}
+.md-bpm-row{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0 10px}
+.md-bpm-row button{width:42px;height:42px;padding:0;font-size:1.3rem;font-weight:600;border-radius:999px}
+.md-bpm-val{font-size:2.4rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;min-width:92px;text-align:center}
+.md-bpm-val small{display:block;font-size:.72rem;font-weight:600;color:var(--soft);margin-top:3px}
+#dlgBpmSlider{width:100%;margin:6px 0 14px}
+.beat-dots{display:inline-flex;align-items:center;gap:6px}
+.beat-dot{width:8px;height:8px;border-radius:999px;background:var(--line);transition:transform .08s ease,background .08s ease}
+.beat-dot.on{background:var(--ink);transform:scale(1.25)}
+.beat-dot.on.accent{background:var(--chord);transform:scale(1.35)}
+#dlgBeatDots{justify-content:center;gap:10px;margin:6px 0 14px}
+#dlgBeatDots .beat-dot{width:12px;height:12px}
+.md-acts{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.md-acts button{flex:1;padding:10px 14px;font-weight:700}
+#dlgMetroToggle[aria-pressed="true"]{background:var(--chord);border-color:var(--chord);color:var(--bg)}
 /* Split-pane desktop & tablet-landscape web view */
 @media(min-width:900px){
- :root{--side-w:clamp(330px,26vw,390px)}
+ :root{--side-w:360px}
  html,body{height:100%;overflow:hidden}
  body{display:flex;flex-direction:row;background:var(--bg);color:var(--ink)}
- #lib{display:block!important;flex:none;width:var(--side-w);height:100dvh;max-width:none;margin:0;padding:0;background:var(--bar);border-right:1px solid var(--line);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ body.resizing-side{cursor:col-resize!important;user-select:none!important}
+ #lib{display:block!important;flex:none;width:var(--side-w);height:100dvh;max-width:none;margin:0;padding:0;background:var(--bar);border-right:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
  #lib[hidden]{display:block!important}
+ #sideResizer{display:block;flex:none;width:7px;margin-left:-3px;margin-right:-4px;height:100dvh;position:relative;z-index:25;cursor:col-resize;touch-action:none;background:transparent;outline:none}
+ #sideResizer::before{content:"";position:absolute;top:0;bottom:0;left:3px;width:1px;background:var(--line);transition:background .15s ease,width .15s ease,left .15s ease}
+ #sideResizer:hover::before,#sideResizer:focus-visible::before,#sideResizer.dragging::before{background:var(--chord);width:3px;left:2px}
  #libpin{position:sticky;top:0;z-index:20;background:var(--bar);border-bottom:1px solid var(--line);padding:16px 16px 12px}
  #libpin .top{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"logo brand count" "find find filt";gap:10px 8px;align-items:center;margin:0 0 12px;padding:0}
  .logo-wrap{grid-area:logo}
@@ -204,6 +238,8 @@ dialog#authdlg,dialog#acctdlg{width:min(360px,92vw);padding:22px}
  #pin #back{display:none}
  #pin #title{font-family:'Bricolage Grotesque','Poppins',sans-serif;font-size:1.75rem;font-weight:700;line-height:1.15;letter-spacing:-.02em;padding:0;margin:0;text-wrap:balance}
  #pin #artist{font-size:.92rem;color:var(--soft);margin:3px 0 0;padding:0;line-height:1.3}
+ #pin.is-editing #title{padding:4px 10px}
+ #pin.is-editing #artist{padding:4px 10px;margin-top:6px}
  #pin .gear{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--bar);display:inline-flex;align-items:center;justify-content:center;padding:0;margin-top:2px;transition:border-color .15s ease}
  #pin .gear:hover{border-color:var(--chord)}
  #pin .tool-row{margin:12px 0 0;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
@@ -222,12 +258,28 @@ dialog#authdlg,dialog#acctdlg{width:min(360px,92vw);padding:22px}
  #sheetPane{display:block;min-width:0}
  #view{background:var(--bar);border:1px solid var(--line);border-radius:20px;padding:28px 34px;margin:0;line-height:1.45;overflow-x:auto}
  #src{height:calc(100dvh - 280px);min-height:420px;border-radius:18px;padding:24px 28px;margin:0;line-height:1.45}
- footer{display:flex!important;left:var(--side-w);right:0;bottom:0;height:62px;padding:0 32px;background:var(--bar);border-top:1px solid var(--line);justify-content:center;gap:12px}
+ footer{display:flex!important;left:var(--side-w);right:0;bottom:0;height:62px;padding:0 24px;background:var(--bar);border-top:1px solid var(--line);justify-content:center;align-items:center;gap:14px}
  footer[hidden]{display:flex!important}
- footer #play{padding:0 20px;height:38px;border-radius:999px;font-size:.88rem}
- footer #speed{max-width:340px}
- footer #bpm{width:56px!important;height:36px}
- footer select{width:auto;min-width:96px;height:36px;padding:4px 12px}
+ .foot-scroll{display:flex;align-items:center;gap:10px;flex:1;max-width:300px;min-width:140px;margin:0}
+ .foot-metro{display:flex;align-items:center;gap:8px;flex:none;margin:0}
+ .foot-sep{display:block;width:1px;height:26px;background:var(--line);flex:none}
+ .desk-metro{display:inline-flex!important}
+ #bpmOpen{display:none}
+ #bpmDown,#bpmUp{display:inline-flex;align-items:center;justify-content:center;width:30px;height:34px;padding:0;font-size:1rem;font-weight:700;background:var(--bg);border:1px solid var(--line);border-radius:999px;line-height:1}
+ #bpmDown{border-radius:999px 0 0 999px;border-right:0}
+ #bpmUp{border-radius:0 999px 999px 0;border-left:0}
+ #bpmDown:hover,#bpmUp:hover{border-color:var(--chord);color:var(--chord)}
+ #bpm{display:block;width:48px!important;height:34px;padding:2px!important;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;background:var(--bg)!important;border:1px solid var(--line)!important;border-radius:0!important;-moz-appearance:textfield}
+ #bpm::-webkit-outer-spin-button,#bpm::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+ .bpm-lbl{display:inline;font-size:.7rem;font-weight:600;color:var(--soft);margin-left:2px;margin-right:2px}
+ #tsig{width:auto!important;min-width:56px;height:34px;padding:2px 8px;font-size:.82rem;font-weight:600}
+ #tapBtn{height:34px;padding:0 11px;font-size:.82rem;font-weight:600;border-radius:999px}
+ #tapBtn:hover,#tsig:hover{border-color:var(--chord)}
+ #beatDots{align-items:center;gap:5px;padding:0 2px}
+ footer #play{padding:0 18px;height:36px;border-radius:999px;font-size:.86rem}
+ footer #metro{height:34px;min-width:36px;padding:0 10px;font-size:1.05rem}
+ footer #speed{flex:1;max-width:220px;min-width:60px}
+ footer #tune{width:auto;min-width:86px;height:34px;padding:2px 10px;font-size:.84rem}
  #toast{left:calc(var(--side-w) + (100vw - var(--side-w))/2);bottom:78px}
 }
 @media(min-width:900px) and (prefers-color-scheme:dark){
@@ -286,9 +338,45 @@ dialog#authdlg,dialog#acctdlg{width:min(360px,92vw);padding:22px}
 <textarea id="src" hidden aria-label="Song text. Put chords on their own line above the words." spellcheck="false"></textarea>
 </main>
 <footer hidden>
-<div class="row"><button id="play">Scroll</button><input id="speed" type="range" min="5" max="60" value="18" aria-label="Scroll speed" style="flex:1"></div>
-<div class="row"><button id="metro" aria-pressed="false" aria-label="Metronome">♩</button><input id="bpm" type="number" min="40" max="220" value="80" aria-label="Beats per minute" style="width:70px"><select id="tune" aria-label="Tuning tone"><option value="">Tune</option><option value="82.41">Low E</option><option value="110">A</option><option value="146.83">D</option><option value="196">G</option><option value="246.94">B</option><option value="329.63">High E</option></select></div>
+<div class="row foot-scroll"><button id="play">Scroll</button><input id="speed" type="range" min="5" max="60" value="18" aria-label="Scroll speed" style="flex:1"></div>
+<div class="foot-sep" aria-hidden="true"></div>
+<div class="row foot-metro">
+ <button type="button" id="metro" aria-pressed="false" aria-label="Start or stop metronome">♩</button>
+ <div class="metro-step">
+  <button type="button" id="bpmDown" aria-label="Decrease BPM">−</button>
+  <button type="button" id="bpmOpen" class="bpm-readout" aria-label="Open metronome controls"><span id="bpmVal">80</span><small>BPM</small></button>
+  <input id="bpm" type="number" min="40" max="220" value="80" aria-label="Beats per minute">
+  <button type="button" id="bpmUp" aria-label="Increase BPM">+</button>
+ </div>
+ <span class="bpm-lbl" aria-hidden="true">BPM</span>
+ <select id="tsig" class="desk-metro" aria-label="Time signature">
+  <option value="4">4/4</option>
+  <option value="3">3/4</option>
+  <option value="6">6/8</option>
+  <option value="2">2/4</option>
+ </select>
+ <button type="button" id="tapBtn" class="desk-metro" aria-label="Tap tempo">Tap</button>
+ <div id="beatDots" class="beat-dots desk-metro" aria-hidden="true"></div>
+</div>
+<div class="foot-sep" aria-hidden="true"></div>
+<select id="tune" aria-label="Tuning tone"><option value="">Tune</option><option value="82.41">Low E</option><option value="110">A</option><option value="146.83">D</option><option value="196">G</option><option value="246.94">B</option><option value="329.63">High E</option></select>
 </footer>
+<dialog id="metrodlg" aria-labelledby="metroH">
+ <h2 id="metroH">Metronome</h2>
+ <div class="md-bpm-row">
+  <button type="button" id="dlgBpmDown" aria-label="Decrease BPM">−</button>
+  <div class="md-bpm-val"><span id="dlgBpmVal">80</span><small>BPM</small></div>
+  <button type="button" id="dlgBpmUp" aria-label="Increase BPM">+</button>
+ </div>
+ <input id="dlgBpmSlider" type="range" min="40" max="220" value="80" aria-label="Tempo slider">
+ <div id="dlgBeatDots" class="beat-dots" aria-hidden="true"></div>
+ <label class="opt">Time signature<select id="dlgTsig"><option value="4">4/4</option><option value="3">3/4</option><option value="6">6/8</option><option value="2">2/4</option></select></label>
+ <div class="md-acts">
+  <button type="button" id="dlgTapBtn">Tap tempo</button>
+  <button type="button" id="dlgMetroToggle" aria-pressed="false">Start</button>
+ </div>
+ <div class="row" style="margin-top:10px"><button type="button" id="metroClose">Done</button></div>
+</dialog>
 <dialog id="set" aria-labelledby="seth">
 <h2 id="seth">Settings</h2>
 <label class="opt">Appearance<select id="mode"><option value="">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
@@ -581,13 +669,23 @@ function size(){
  if($('fit').ariaPressed==='true'){const v=$('view'),cs=getComputedStyle(v),pad=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0),n=Math.max(20,...v.textContent.split('\n').map(l=>l.length));s=Math.max(11,Math.min(28,(v.clientWidth-pad)/(n*.61)))}
  $('view').style.fontSize=s+'px';
 }
+function syncHeaderEditable(on){
+ const p=document.getElementById('pin');if(p)p.classList.toggle('is-editing',!!on);
+ for(const k of ['title','artist']){
+  const el=$(k);if(!el)continue;
+  el.readOnly=!on;
+  el.tabIndex=on?0:-1;
+  if(!on&&document.activeElement===el)el.blur();
+ }
+}
 function load(){
  semis=0;
  if(cur<0||cur>=songs.length)cur=0;
  const s=songs[cur]||demo;
  $('songs').replaceChildren(...songs.map((x,i)=>new Option(x.title||'Untitled',i)));
  $('songs').value=cur;
- for(const k of ['title','artist']){$(k).value=s[k]||'';$(k).readOnly=!isAdmin()||!!s.isStarter}
+ for(const k of ['title','artist'])$(k).value=s[k]||'';
+ syncHeaderEditable(false);
  $('src').value=s.text||'';
  $('edit').hidden=!isAdmin()||!!s.isStarter;
  const delB=$('delSong');if(delB)delB.hidden=!isAdmin()||!!s.isStarter;
@@ -604,13 +702,14 @@ function editing(on){
  if(!on)flushSongSave();
  $('edit').ariaPressed=String(on);$('edit').textContent=on?'Done':'Edit';
  $('src').hidden=!on;$('view').hidden=on;
+ syncHeaderEditable(on);
  if(on){ // bake the transpose into the text before editing
   if(semis){songs[cur].text=songs[cur].text.split('\n').map(l=>isChord(l)?l.replace(/\S+/g,shift):l).join('\n');semis=0;queueSongSave(songs[cur])}
   $('src').value=songs[cur].text}else render();
 }
 $('edit').onclick=()=>editing($('src').hidden);
 $('src').oninput=()=>{if(!isAdmin()||songs[cur]?.isStarter)return;songs[cur].text=$('src').value;queueSongSave(songs[cur])};
-for(const k of ['title','artist'])$(k).oninput=()=>{if(!isAdmin()||songs[cur]?.isStarter)return;songs[cur][k]=$(k).value;if(k==='title')$('songs').options[cur].text=$(k).value||'Untitled';queueSongSave(songs[cur])};
+for(const k of ['title','artist'])$(k).oninput=()=>{if(!isAdmin()||songs[cur]?.isStarter||$('src').hidden)return;songs[cur][k]=$(k).value;if(k==='title')$('songs').options[cur].text=$(k).value||'Untitled';queueSongSave(songs[cur])};
 $('songs').onchange=()=>{flushSongSave();cur=+$('songs').value;editing(false);load()};
 $('new').onclick=async()=>{
  if(!isAdmin()){openAuth('Sign in with an admin account to add songs.');return}
@@ -652,21 +751,102 @@ $('play').onclick=()=>{
  const sc=isDesk()?mainEl:null;
  y=sc?sc.scrollTop:scrollY;
  scroll=setInterval(()=>{y+=$('speed').value/20;if(sc){sc.scrollTop=y;if(sc.clientHeight+sc.scrollTop>=sc.scrollHeight-2)$('play').onclick()}else{window.scrollTo(0,y);if(innerHeight+scrollY>=document.body.scrollHeight-2)$('play').onclick()}},50)};
-let ac,beat;
-function tone(hz,dur){
+let ac,metroTimer=0,metroOn=false,metroBeat=0,metroNext=0,metroBpm=80,metroSig=4,tapTimes=[];
+try{
+ const sb=parseInt(localStorage.getItem('chordstand-bpm'),10);if(sb>=40&&sb<=220)metroBpm=sb;
+ const ss=parseInt(localStorage.getItem('chordstand-tsig'),10);if([2,3,4,6].includes(ss))metroSig=ss;
+}catch(e){}
+function tone(hz,dur,vol=.4){
  ac=ac||new AudioContext();ac.resume();
  const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hz;o.type='triangle';
- g.gain.setValueAtTime(.4,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);
+ g.gain.setValueAtTime(vol,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);
  o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+dur);
 }
-function metro(){
- clearInterval(beat);
- if($('metro').ariaPressed==='true')beat=setInterval(()=>tone(1000,.05),60000/Math.min(220,Math.max(40,+$('bpm').value||80)));
+function renderBeatDots(active){
+ for(const id of ['beatDots','dlgBeatDots']){
+  const el=$(id);if(!el)continue;
+  if(el.children.length!==metroSig){
+   el.innerHTML=Array.from({length:metroSig},()=>'<span class="beat-dot"></span>').join('');
+  }
+  [...el.children].forEach((d,i)=>{
+   const on=metroOn&&i===active;
+   d.classList.toggle('on',on);
+   d.classList.toggle('accent',on&&i===0);
+  });
+ }
 }
-$('metro').onclick=()=>{toggle($('metro'));tone(1000,.05);metro()};
-$('bpm').onchange=metro;
+function setBpm(val,save=true){
+ const v=Math.min(220,Math.max(40,Math.round(+val||metroBpm)));
+ metroBpm=v;
+ $('bpm').value=v;
+ $('bpmVal').textContent=v;
+ $('dlgBpmVal').textContent=v;
+ $('dlgBpmSlider').value=v;
+ if(save){try{localStorage.setItem('chordstand-bpm',String(v))}catch(e){}}
+ if(metroOn){metroNext=performance.now()+60000/metroBpm}
+}
+function setSig(val){
+ const v=[2,3,4,6].includes(+val)?+val:4;
+ metroSig=v;metroBeat=0;
+ $('tsig').value=String(v);
+ $('dlgTsig').value=String(v);
+ try{localStorage.setItem('chordstand-tsig',String(v))}catch(e){}
+ renderBeatDots(-1);
+}
+function tickMetro(){
+ if(!metroOn)return;
+ const b=metroBeat%metroSig;
+ tone(b===0?1200:820,.045,b===0?.48:.28);
+ renderBeatDots(b);
+ metroBeat=(b+1)%metroSig;
+ const interval=60000/metroBpm;
+ metroNext+=interval;
+ const now=performance.now();
+ if(metroNext<now)metroNext=now+interval;
+ metroTimer=setTimeout(tickMetro,Math.max(10,metroNext-now));
+}
+function setMetro(on){
+ clearTimeout(metroTimer);metroTimer=0;metroOn=!!on;
+ $('metro').ariaPressed=String(metroOn);
+ $('dlgMetroToggle').ariaPressed=String(metroOn);
+ $('dlgMetroToggle').textContent=metroOn?'Stop':'Start';
+ if(metroOn){
+  metroBeat=0;metroNext=performance.now();
+  tickMetro();
+ }else{
+  renderBeatDots(-1);
+ }
+}
+function doTap(){
+ const now=performance.now();
+ if(tapTimes.length&&now-tapTimes[tapTimes.length-1]>2200)tapTimes=[];
+ tapTimes.push(now);
+ if(tapTimes.length>6)tapTimes.shift();
+ tone(980,.03,.2);
+ if(tapTimes.length>=2){
+  let sum=0;for(let i=1;i<tapTimes.length;i++)sum+=tapTimes[i]-tapTimes[i-1];
+  setBpm(60000/(sum/(tapTimes.length-1)));
+ }
+}
+$('metro').onclick=()=>setMetro(!metroOn);
+$('dlgMetroToggle').onclick=()=>setMetro(!metroOn);
+$('bpm').onchange=e=>setBpm(e.target.value);
+$('bpm').oninput=e=>{const v=+e.target.value;if(v>=40&&v<=220)setBpm(v)};
+$('bpmDown').onclick=e=>setBpm(metroBpm-(e.shiftKey?5:1));
+$('bpmUp').onclick=e=>setBpm(metroBpm+(e.shiftKey?5:1));
+$('dlgBpmDown').onclick=e=>setBpm(metroBpm-(e.shiftKey?5:1));
+$('dlgBpmUp').onclick=e=>setBpm(metroBpm+(e.shiftKey?5:1));
+$('dlgBpmSlider').oninput=e=>setBpm(e.target.value);
+$('tsig').onchange=e=>setSig(e.target.value);
+$('dlgTsig').onchange=e=>setSig(e.target.value);
+$('tapBtn').onclick=doTap;
+$('dlgTapBtn').onclick=doTap;
+$('bpmOpen').onclick=()=>$('metrodlg').showModal();
+$('metroClose').onclick=()=>$('metrodlg').close();
+$('metrodlg').onclick=e=>{if(e.target===$('metrodlg'))$('metrodlg').close()};
+setBpm(metroBpm,false);setSig(metroSig);
 $('tune').onchange=e=>{if(e.target.value)tone(+e.target.value,2.5);e.target.value=''};
-onresize=size;
+onresize=()=>{size();if(typeof clampSavedSide==='function')clampSavedSide()};
 load();
 let tab='all',byTitle=false,menu=null,open_=null,picking=false,making=false,lists=[];
 const isFav=s=>Boolean(s&&s.id&&cloudState.favoriteIds.has(s.id));
@@ -882,6 +1062,51 @@ function syncLayoutMode(){
 wideMQ.addEventListener('change',syncLayoutMode);
 deskMQ.addEventListener('change',syncLayoutMode);
 if(window.ResizeObserver)new ResizeObserver(()=>{if(wideMQ.matches)rail.style.top=(pin.offsetHeight+20)+'px'}).observe(pin);
+// Resizable left songlist sidebar on desktop
+const sideResizer=document.createElement('div');
+sideResizer.id='sideResizer';
+sideResizer.setAttribute('role','separator');
+sideResizer.setAttribute('aria-orientation','vertical');
+sideResizer.setAttribute('aria-label','Resize song list');
+sideResizer.tabIndex=0;
+$('lib').after(sideResizer);
+const SIDE_MIN=260,SIDE_MAX=640,SIDE_DEF=360;
+let sideWidth=SIDE_DEF;
+function applySideWidth(w,save){
+ const maxNow=Math.max(SIDE_MIN,Math.min(SIDE_MAX,Math.floor(window.innerWidth*0.58)));
+ sideWidth=Math.round(Math.max(SIDE_MIN,Math.min(maxNow,w)));
+ document.documentElement.style.setProperty('--side-w',sideWidth+'px');
+ if(save){try{localStorage.setItem('chordstand-sidew',String(sideWidth))}catch(e){}}
+ requestAnimationFrame(size);
+}
+function clampSavedSide(){if(isDesk())applySideWidth(sideWidth,false)}
+let savedSideW=0;try{savedSideW=parseInt(localStorage.getItem('chordstand-sidew')||'',10)}catch(e){}
+applySideWidth(savedSideW||SIDE_DEF,false);
+sideResizer.addEventListener('pointerdown',e=>{
+ if(e.button!==0||!isDesk())return;
+ e.preventDefault();
+ sideResizer.setPointerCapture(e.pointerId);
+ sideResizer.classList.add('dragging');
+ document.body.classList.add('resizing-side');
+});
+sideResizer.addEventListener('pointermove',e=>{
+ if(!sideResizer.hasPointerCapture(e.pointerId))return;
+ applySideWidth(e.clientX,false);
+});
+function endSideDrag(e){
+ if(!sideResizer.hasPointerCapture(e.pointerId))return;
+ sideResizer.releasePointerCapture(e.pointerId);
+ sideResizer.classList.remove('dragging');
+ document.body.classList.remove('resizing-side');
+ applySideWidth(sideWidth,true);
+}
+sideResizer.addEventListener('pointerup',endSideDrag);
+sideResizer.addEventListener('pointercancel',endSideDrag);
+sideResizer.addEventListener('dblclick',()=>applySideWidth(SIDE_DEF,true));
+sideResizer.addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'){e.preventDefault();applySideWidth(sideWidth-20,true)}
+ else if(e.key==='ArrowRight'){e.preventDefault();applySideWidth(sideWidth+20,true)}
+});
 syncLayoutMode();
 document.addEventListener('keydown',e=>{
  if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')&&isDesk()){
@@ -1231,7 +1456,7 @@ function syncFromCloud(next){
    load();
    if(curSong.id===prevId||curSong.title===prevTitle){semis=prevSemis;render()}
   }else{
-   for(const k of ['title','artist'])$(k).readOnly=!isAdmin()||!!curSong?.isStarter;
+   syncHeaderEditable(!$('src').hidden&&isAdmin()&&!curSong?.isStarter);
    $('edit').hidden=!isAdmin()||!!curSong?.isStarter;
    delSongBtn.hidden=!isAdmin()||!!curSong?.isStarter;
   }
