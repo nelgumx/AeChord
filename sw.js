@@ -1,5 +1,5 @@
 // network first (bypassing stale HTTP cache), saved copy when offline
-const CACHE_NAME = 'aechord-v12';
+const CACHE_NAME = 'aechord-v13';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

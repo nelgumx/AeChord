@@ -187,6 +187,7 @@ app.post('/api/scan-song', express.json({ limit: '18mb' }), async (req, res) => 
           model: 'gemini-helium',
           system_instruction: SCAN_SYSTEM_INSTRUCTION,
           input: inputParts,
+          generation_config: { thinking_level: 'low' },
           store: false,
           response_format: {
             type: 'text',
@@ -229,7 +230,11 @@ app.post('/api/scan-song', express.json({ limit: '18mb' }), async (req, res) => 
       const start = rawOut.indexOf('{');
       const end = rawOut.lastIndexOf('}');
       if (start >= 0 && end > start) {
-        parsed = JSON.parse(rawOut.slice(start, end + 1));
+        try {
+          parsed = JSON.parse(rawOut.slice(start, end + 1));
+        } catch {
+          return res.status(502).json({ error: 'Could not format the song from that image. Please try again.' });
+        }
       } else {
         return res.status(502).json({ error: 'Could not format the song from that image. Please try again.' });
       }
@@ -250,6 +255,18 @@ app.post('/api/scan-song', express.json({ limit: '18mb' }), async (req, res) => 
     console.error('Scan route error:', err);
     return res.status(500).json({ error: 'Something went wrong while reading the photo.' });
   }
+});
+
+// Return JSON errors for oversized or malformed JSON request bodies on /api/*
+app.use('/api', (err, _req, res, _next) => {
+  if (err?.type === 'entity.too.large') {
+    return res.status(413).json({ error: 'The photo upload is too large. Try cropping or uploading fewer screenshots.' });
+  }
+  if (err instanceof SyntaxError && 'body' in err) {
+    return res.status(400).json({ error: 'Invalid upload request. Please try again.' });
+  }
+  console.error('API middleware error:', err);
+  return res.status(500).json({ error: 'Something went wrong while reading the photo.' });
 });
 
 const publicFiles = new Set([

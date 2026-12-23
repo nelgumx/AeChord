@@ -1394,20 +1394,22 @@ function loadImageFromFile(file){
   img.src=url;
  });
 }
-async function prepareImagesForScan(items){
+async function prepareImagesForScan(items, opts={}){
+ const maxW=opts.maxW||1024;
+ const sliceH=opts.sliceH||1900;
+ const overlap=opts.overlap||140;
+ const quality=opts.quality||0.72;
  const out=[];
  for(const item of items){
   const img=await loadImageFromFile(item.file);
   const natW=img.naturalWidth||img.width,natH=img.naturalHeight||img.height;
   if(!natW||!natH)continue;
-  // Preserve width up to 1400px so small chord letters stay razor sharp
-  const targetW=Math.min(1400,natW);
+  const targetW=Math.min(maxW,natW);
   const scale=targetW/natW;
   const scaledH=Math.round(natH*scale);
   // Slice tall scrolling screenshots into crisp overlapping horizontal strips
-  const sliceH=2200,overlap=160;
-  if(scaledH>2600||scaledH/targetW>2.5){
-   const step=sliceH-overlap;
+  if(scaledH>sliceH*1.25||scaledH/targetW>2.5){
+   const step=Math.max(400,sliceH-overlap);
    for(let y=0;y<scaledH&&out.length<SCAN_MAX;y+=step){
     const h=Math.min(sliceH,scaledH-y);
     if(h<120&&out.length>0)break;
@@ -1416,7 +1418,8 @@ async function prepareImagesForScan(items){
     const ctx=c.getContext('2d');
     ctx.fillStyle='#ffffff';ctx.fillRect(0,0,targetW,h);
     ctx.drawImage(img,0,y/scale,natW,h/scale,0,0,targetW,h);
-    const dataUrl=c.toDataURL('image/jpeg',0.86);
+    const dataUrl=c.toDataURL('image/jpeg',quality);
+    c.width=0;c.height=0;
     out.push({mimeType:'image/jpeg',data:dataUrl.split(',')[1]});
     if(y+h>=scaledH)break;
    }
@@ -1426,12 +1429,39 @@ async function prepareImagesForScan(items){
    const ctx=c.getContext('2d');
    ctx.fillStyle='#ffffff';ctx.fillRect(0,0,targetW,scaledH);
    ctx.drawImage(img,0,0,targetW,scaledH);
-   const dataUrl=c.toDataURL('image/jpeg',0.86);
+   const dataUrl=c.toDataURL('image/jpeg',quality);
+   c.width=0;c.height=0;
    out.push({mimeType:'image/jpeg',data:dataUrl.split(',')[1]});
   }
   if(out.length>=SCAN_MAX)break;
  }
  return out;
+}
+function totalBase64Len(images){return images.reduce((n,i)=>n+(i.data?.length||0),0)}
+async function postScanRequest(token,images){
+ const ctrl=new AbortController();
+ const timer=setTimeout(()=>ctrl.abort(),75000);
+ try{
+  const res=await fetch('/api/scan-song',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+   body:JSON.stringify({images}),
+   signal:ctrl.signal
+  });
+  const ct=res.headers.get('content-type')||'';
+  if(!ct.includes('application/json')){
+   throw new Error(res.status===413?'The photo upload is too large. Try cropping or uploading fewer screenshots.':'Photo scanning runs on your AI Studio app link (static hosting like GitHub Pages cannot run the scanner).');
+  }
+  const data=await res.json();
+  if(!res.ok){
+   const e=new Error(data?.error||'Could not read that photo. Please try again.');
+   e.httpStatus=res.status;
+   throw e;
+  }
+  return data;
+ }finally{
+  clearTimeout(timer);
+ }
 }
 $('scanFiles').onchange=e=>{addScanFiles(e.target.files);e.target.value=''};
 const scanDrop=$('scanDrop');
@@ -1452,19 +1482,21 @@ $('scanGo').onclick=async()=>{
  try{
   const token=await window.aeCloud?.getIdToken?.();
   if(!token)throw new Error('Please sign in again to scan songs.');
-  const images=await prepareImagesForScan(scanSelected);
-  if(!images.length)throw new Error('Could not prepare the selected image(s).');
-  const res=await fetch('/api/scan-song',{
-   method:'POST',
-   headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
-   body:JSON.stringify({images})
-  });
-  const ct=res.headers.get('content-type')||'';
-  if(!ct.includes('application/json')){
-   throw new Error('Photo scanning runs on your AI Studio app link (static hosting like GitHub Pages cannot run the scanner).');
+  let images=await prepareImagesForScan(scanSelected,{maxW:1024,sliceH:1900,overlap:140,quality:0.72});
+  if(totalBase64Len(images)>2800000){
+   images=await prepareImagesForScan(scanSelected,{maxW:860,sliceH:2200,overlap:120,quality:0.58});
   }
-  const data=await res.json();
-  if(!res.ok)throw new Error(data?.error||'Could not read that photo. Please try again.');
+  if(!images.length)throw new Error('Could not prepare the selected image(s).');
+  let data;
+  try{
+   data=await postScanRequest(token,images);
+  }catch(firstErr){
+   const isNet=firstErr?.name==='AbortError'||/failed to fetch|networkerror|load failed/i.test(firstErr?.message||'');
+   if(!isNet)throw firstErr;
+   $('scanMsg').textContent='Retrying with a smaller copy of the photo...';
+   const compact=await prepareImagesForScan(scanSelected,{maxW:780,sliceH:2300,overlap:120,quality:0.52});
+   data=await postScanRequest(token,compact);
+  }
   $('scanTitle').value=data.title||'';
   $('scanArtist').value=data.artist||'';
   $('scanText').value=data.text||'';
@@ -1473,7 +1505,14 @@ $('scanGo').onclick=async()=>{
   showScanStep(true);
  }catch(err){
   $('scanMsg').className='scan-msg';
-  $('scanMsg').textContent=err?.message||'Could not read the photo. Please try again.';
+  const raw=err?.message||'';
+  if(err?.name==='AbortError'){
+   $('scanMsg').textContent='Reading this photo took too long. Try cropping a very tall screenshot into smaller parts and scan again.';
+  }else if(/failed to fetch|networkerror|load failed/i.test(raw)){
+   $('scanMsg').textContent='Connection dropped while uploading or reading this photo. Try again on a stronger connection, or crop/split a very tall screenshot into smaller parts.';
+  }else{
+   $('scanMsg').textContent=raw||'Could not read the photo. Please try again.';
+  }
  }finally{
   scanBusy=false;
   $('scanGo').textContent='Read song';
