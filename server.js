@@ -25,12 +25,20 @@ try {
   firebaseApiKey = '';
 }
 
-const ai = process.env.GEMINI_API_KEY
-  ? new GoogleGenAI({
-      apiKey: process.env.GEMINI_API_KEY,
+let cachedKey = '';
+let cachedAi = null;
+function getAI() {
+  const key = (process.env.GEMINI_API_KEY || '').trim();
+  if (!key) return null;
+  if (!cachedAi || cachedKey !== key) {
+    cachedKey = key;
+    cachedAi = new GoogleGenAI({
+      apiKey: key,
       httpOptions: { headers: { 'User-Agent': 'aistudio-build' } }
-    })
-  : null;
+    });
+  }
+  return cachedAi;
+}
 
 // Lightweight per-user rate limiter (12 scans per minute)
 const rateBuckets = new Map();
@@ -127,8 +135,9 @@ app.post('/api/scan-song', express.json({ limit: '18mb' }), async (req, res) => 
       return res.status(authCheck.status).json({ error: authCheck.error });
     }
 
+    const ai = getAI();
     if (!ai) {
-      return res.status(503).json({ error: 'Photo scanning is not configured on this server yet.' });
+      return res.status(503).json({ error: 'No Gemini API key is set yet. Open Settings > Secrets in AI Studio to add or select GEMINI_API_KEY, then try again.' });
     }
 
     if (!checkRateLimit(authCheck.uid)) {
