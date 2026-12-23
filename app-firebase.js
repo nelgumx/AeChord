@@ -380,6 +380,15 @@ const aeCloud = {
     if (auth) await signOut(auth);
   },
 
+  async getIdToken() {
+    if (!auth?.currentUser) return null;
+    try {
+      return await auth.currentUser.getIdToken();
+    } catch {
+      return null;
+    }
+  },
+
   // --- Admin Song CRUD ---
   async createSong({ title, artist, text, id }) {
     if (!state.isAdmin || !state.user) throw new Error('Only admins can add songs.');
