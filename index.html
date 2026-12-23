@@ -15,6 +15,12 @@ main{max-width:720px;margin:auto;padding:16px 16px 150px}
 button,select,input,textarea{font:inherit;color:inherit}
 button,select{background:var(--bar);border:1px solid var(--line);border-radius:6px;padding:7px 11px;cursor:pointer}
 button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0!important;min-width:34px;border-radius:999px;flex:none}
+.icon-btn svg{width:17px;height:17px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#pin .tool-row .icon-btn{width:30px;height:30px;min-width:30px;padding:0}
+#pin .tool-row .icon-btn svg{width:15px;height:15px}
+.icon-btn.is-armed{background:#D93838!important;border-color:#D93838!important;color:#fff!important}
+.icon-btn.is-danger:hover{border-color:rgba(217,56,56,.6);color:#D93838}
 :focus-visible{outline:2px solid var(--chord);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
 input.t{width:100%;border:0;background:none;padding:2px 0}
@@ -508,7 +514,7 @@ dialog#slidedlg.is-clear .sl-canvas,dialog#slidedlg.is-black .sl-canvas{opacity:
 <div class="row">Tuning: E A D G B E</div>
 <div class="row"><button id="down">Transpose −</button><button id="up">Transpose +</button><button id="simple" aria-pressed="false">Simplify</button></div>
 <div id="shapes"></div>
-<div class="row"><button id="fit" aria-pressed="false">Autofit</button><button id="small">Text −</button><button id="big">Text +</button><button id="edit" aria-pressed="false">Edit</button><button id="share">Copy song</button></div>
+<div class="row"><button id="fit" aria-pressed="false">Autofit</button><button id="small">Text −</button><button id="big">Text +</button><button id="edit" class="icon-btn" aria-pressed="false" aria-label="Edit song" title="Edit song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button id="share" class="icon-btn" aria-label="Copy song" title="Copy song"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
 <pre id="view"></pre>
 <textarea id="src" hidden aria-label="Song text. Put chords on their own line above the words." spellcheck="false"></textarea>
 </main>
@@ -1193,11 +1199,20 @@ function load(){
  render();
 }
 const toggle=b=>b.ariaPressed=String(b.ariaPressed!=='true');
+const ICON_EDIT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+const ICON_DONE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const ICON_PRINT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>';
+const ICON_DEL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg>';
+const ICON_COPY='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 function editing(on){
  if(on&&!isAdmin()){toast('Only admins can edit songs');return}
  if(on&&songs[cur]?.isStarter){toast('Publish starter songs first to edit them');return}
  if(!on)flushSongSave();
- $('edit').ariaPressed=String(on);$('edit').textContent=on?'Done':'Edit';
+ const eb=$('edit');
+ eb.ariaPressed=String(on);
+ eb.innerHTML=on?ICON_DONE:ICON_EDIT;
+ eb.ariaLabel=on?'Done editing':'Edit song';
+ eb.title=on?'Done editing':'Edit song';
  $('src').hidden=!on;$('view').hidden=on;
  syncHeaderEditable(on);
  if(on){ // bake the transpose into the text before editing
@@ -1236,8 +1251,8 @@ $('small').onclick=()=>{px=Math.max(11,px-2);$('fit').ariaPressed='false';size()
 $('big').onclick=()=>{px=Math.min(31,px+2);$('fit').ariaPressed='false';size()};
 $('share').onclick=async()=>{
  const t=`${songs[cur].title}\n${songs[cur].artist}\n\n${$('src').hidden?$('view').textContent:$('src').value}`;
- try{await navigator.clipboard.writeText(t);$('share').textContent='Copied'}catch(e){$('share').textContent='Copy was blocked'}
- setTimeout(()=>$('share').textContent='Copy',2000)};
+ try{await navigator.clipboard.writeText(t);$('share').innerHTML=ICON_DONE;toast('Song copied',1800)}catch(e){toast('Copy was blocked',2200)}
+ setTimeout(()=>{$('share').innerHTML=ICON_COPY},1800)};
 let scroll,y=0;
 const mainEl=document.querySelector('main');
 const deskMQ=matchMedia('(min-width:900px)'),wideMQ=matchMedia('(min-width:1200px)');
@@ -1375,14 +1390,14 @@ function playlists(l){
   const gi=songs.indexOf(s),posInAll=ordered.indexOf(s);
   return `<div class="pl-song-row" data-sid="${att(s.id)}" data-pos="${posInAll}"><span class="pl-num">${posInAll+1}</span><button class="open" data-a="open" data-i="${gi}">${att(s.title)||'Untitled'}<small>${att(s.artist)||'Unknown artist'}</small></button>${!q&&ordered.length>1?`<button type="button" class="pl-drag" data-drag="${posInAll}" aria-label="Drag to reorder ${att(s.title)||'song'}" title="Hold and drag to reorder">${dragIcon}</button>`:''}</div>`;
  }).join('');
- return `<div class="pl-toolbar"><button data-a="lists">‹ Playlists</button><button type="button" class="pl-present" data-a="present">Slideshow</button><button data-a="picking">${picking?'Done':'Add songs'}</button><button class="printpl">Print</button><button data-a="drop">Delete</button></div><h3>${att(p.name)}</h3>`+
+ return `<div class="pl-toolbar"><button data-a="lists">‹ Playlists</button><button type="button" class="pl-present" data-a="present">Slideshow</button><button data-a="picking">${picking?'Done':'Add songs'}</button><button type="button" class="printpl icon-btn" aria-label="Print playlist" title="Print or PDF">${ICON_PRINT}</button><button type="button" class="icon-btn is-danger" data-a="drop" aria-label="Delete playlist" title="Delete playlist">${ICON_DEL}</button></div><h3>${att(p.name)}</h3>`+
   (p.note?`<p class="auth-note" style="margin:2px 0 8px">${att(p.note)}</p>`:'')+
   (picking?(cloudOnly.map(s=>box(s,open_)+`${att(s.title)||'Untitled'}</label>`).join('')||'<p class="auth-note" style="margin-top:12px">No published songs available yet.</p>'):rowsHtml||'<p class="auth-note" style="margin-top:12px">No songs here yet. Tap Add songs to build your setlist.</p>');
 }
 const att=s=>esc(s||'').replace(/"/g,'&quot;');
 function row(s){
  const i=songs.indexOf(s),fav=isFav(s),hasMenu=(canSaveUserData()&&lists.length>0&&!s.isStarter)||(isAdmin()&&!s.isStarter);
- return `<div class="item${i===cur?' active':''}"><button class="open" data-a="open" data-i="${i}">${att(s.title)||'Untitled'}<small>${att(s.artist)||'Unknown artist'}</small></button><button class="heart" data-a="fav" data-i="${i}" aria-label="Favorite" aria-pressed="${fav}" style="background:none;color:var(--chord)">${fav?'♥':'♡'}</button>${hasMenu?`<button data-a="menu" data-i="${i}" aria-label="More">⋮</button>`:''}</div>`+(menu===s&&hasMenu?`<div class="row">${isAdmin()&&!s.isStarter?`<button data-a="edit" data-i="${i}">Edit</button><button data-a="remove" data-i="${i}">Delete song</button>`:''}</div>`+(canSaveUserData()&&!s.isStarter?lists.map((p,n)=>box(s,n)+`In ${att(p.name)}</label>`).join(''):''):'');
+ return `<div class="item${i===cur?' active':''}"><button class="open" data-a="open" data-i="${i}">${att(s.title)||'Untitled'}<small>${att(s.artist)||'Unknown artist'}</small></button><button class="heart" data-a="fav" data-i="${i}" aria-label="Favorite" aria-pressed="${fav}" style="background:none;color:var(--chord)">${fav?'♥':'♡'}</button>${hasMenu?`<button data-a="menu" data-i="${i}" aria-label="More">⋮</button>`:''}</div>`+(menu===s&&hasMenu?`<div class="row">${isAdmin()&&!s.isStarter?`<button type="button" class="icon-btn" data-a="edit" data-i="${i}" aria-label="Edit song" title="Edit song">${ICON_EDIT}</button><button type="button" class="icon-btn is-danger" data-a="remove" data-i="${i}" aria-label="Delete song" title="Delete song">${ICON_DEL}</button>`:''}</div>`+(canSaveUserData()&&!s.isStarter?lists.map((p,n)=>box(s,n)+`In ${att(p.name)}</label>`).join(''):''):'');
 }
 function list(){
  const q=$('q').value.trim().toLowerCase();
@@ -1450,7 +1465,8 @@ $('list').onclick=async e=>{
   return;
  }
  else if(a==='drop'){
-  if(b.textContent!=='Tap again to delete'){b.textContent='Tap again to delete';return}
+  if(!b.dataset.armed){b.dataset.armed='1';b.classList.add('is-armed');toast('Tap trash again to delete playlist',2500);setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.classList.remove('is-armed')}},3000);return}
+  delete b.dataset.armed;b.classList.remove('is-armed');
   try{await window.aeCloud.deletePlaylist(lists[open_].id);open_=null;toast('Playlist deleted')}
   catch(err){toast('Could not delete playlist')}
   list();return;
@@ -1466,7 +1482,8 @@ $('list').onclick=async e=>{
  else if(a==='menu')menu=menu===s?null:s;
  else if(a==='remove'){
   if(!isAdmin()||!s||s.isStarter){toast('Only admins can delete songs.');return}
-  if(b.textContent!=='Tap again to delete'){b.textContent='Tap again to delete';return}
+  if(!b.dataset.armed){b.dataset.armed='1';b.classList.add('is-armed');toast('Tap trash again to delete song',2500);setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.classList.remove('is-armed')}},3000);return}
+  delete b.dataset.armed;b.classList.remove('is-armed');
   try{await window.aeCloud.deleteSong(s.id);cur=0;menu=null;toast('Song deleted')}
   catch(err){toast('Could not delete song')}
   return;
@@ -1611,7 +1628,7 @@ $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.da
 $('sort').onchange=list;
 $('q').oninput=list;
 const printBtn=document.createElement('button');
-printBtn.textContent='Print';$('share').after(printBtn);
+printBtn.className='icon-btn';printBtn.ariaLabel='Print or PDF';printBtn.title='Print or PDF';printBtn.innerHTML=ICON_PRINT;$('share').after(printBtn);
 async function pdf(items,name,btn){
  const label=btn.textContent,say=t=>{btn.textContent=t;setTimeout(()=>btn.textContent=label,3000)};
  const dl=window.claude?await window.claude.use('downloads'):{save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}};
@@ -2520,8 +2537,9 @@ pin.append($('title'),$('artist'),tools1,$('shapes'));
 const head=document.createElement('div'),oldRow=$('back').parentNode,cog=oldRow.querySelector('.gear');
 head.className='head-row';
 head.style.cssText='display:flex;align-items:flex-start;gap:8px';
-$('back').textContent='‹';$('back').ariaLabel='Back to song list';
-$('back').style.cssText='font-size:1.6rem;line-height:1;border:0;background:none;padding:2px 6px 4px 0';
+$('back').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" style="width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none"><path d="m15 18-6-6 6-6"/></svg>';
+$('back').ariaLabel='Back to song list';$('back').title='Back to song list';
+$('back').style.cssText='flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-width:40px;border:0;background:none;padding:0;margin:-4px 0 0 -8px;border-radius:999px;color:var(--ink)';
 cog.style.cssText='flex:none;padding:4px 4px;font-size:1.2rem';
 const titleBlock=document.createElement('div');titleBlock.id='titleBlock';
 const titleText=document.createElement('h1');titleText.id='titleText';
@@ -2533,7 +2551,7 @@ tools1.classList.add('tool-row');
 tools1.append(...tools2.children);tools2.remove();
 const keyOff=document.createElement('span');keyOff.id='keyOffset';keyOff.setAttribute('aria-live','polite');
 $('up').after(keyOff);
-for(const [id,t,l] of [['down','Key −','Transpose down'],['up','Key +','Transpose up'],['simple','Simple','Simplify chords'],['fit','Fit','Autofit'],['small','A−','Smaller text'],['big','A+','Bigger text'],['share','Copy','Copy song']]){$(id).textContent=t;$(id).ariaLabel=l}
+for(const [id,t,l] of [['down','Key −','Transpose down'],['up','Key +','Transpose up'],['simple','Simple','Simplify chords'],['fit','Fit','Autofit'],['small','A−','Smaller text'],['big','A+','Bigger text']]){$(id).textContent=t;$(id).ariaLabel=l}
 // Mount desktop 2-column song stage + sticky chord-diagram rail
 const deskBrand=document.createElement('span');deskBrand.id='deskBrand';deskBrand.textContent='AeChord';
 const deskCount=document.createElement('span');deskCount.id='deskCount';
@@ -2639,14 +2657,14 @@ $('back').onclick=()=>{editing(false);page(false)};
 $('add').onclick=()=>{if(!isAdmin()){openAuth('Only admins can add songs.');return}$('new').onclick()};
 $('add').hidden=true;
 
-// Insert Delete button in editor toolbar for admins only
+// Insert Delete icon button in editor toolbar for admins only
 const delSongBtn=document.createElement('button');
-delSongBtn.id='delSong';delSongBtn.textContent='Delete';delSongBtn.hidden=true;
+delSongBtn.id='delSong';delSongBtn.className='icon-btn is-danger';delSongBtn.ariaLabel='Delete song';delSongBtn.title='Delete song';delSongBtn.innerHTML=ICON_DEL;delSongBtn.hidden=true;
 printBtn.after(delSongBtn);
 delSongBtn.onclick=async()=>{
  if(!isAdmin()||!songs[cur]||songs[cur].isStarter)return;
- if(delSongBtn.textContent!=='Tap again'){delSongBtn.textContent='Tap again';setTimeout(()=>{delSongBtn.textContent='Delete'},3000);return}
- delSongBtn.textContent='Delete';
+ if(!delSongBtn.dataset.armed){delSongBtn.dataset.armed='1';delSongBtn.classList.add('is-armed');toast('Tap trash again to delete song',2500);setTimeout(()=>{delete delSongBtn.dataset.armed;delSongBtn.classList.remove('is-armed')},3000);return}
+ delete delSongBtn.dataset.armed;delSongBtn.classList.remove('is-armed');
  try{dirtySongId=null;clearTimeout(saveTimer);await window.aeCloud.deleteSong(songs[cur].id);cur=0;editing(false);page(false);toast('Song deleted')}
  catch(err){toast('Could not delete song')}
 };
