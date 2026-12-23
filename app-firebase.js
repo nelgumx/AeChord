@@ -646,6 +646,33 @@ const aeCloud = {
     }
   },
 
+  async reorderPlaylist(playlistId, songIds) {
+    if (!state.user || !state.isVerified) throw new Error('Sign in with a verified email to edit playlists.');
+    const uid = state.user.uid;
+    const pl = state.playlists.find((p) => p.id === playlistId);
+    if (!pl) return;
+    const seen = new Set();
+    const next = [];
+    for (const rawId of Array.isArray(songIds) ? songIds : []) {
+      const sid = safeId(rawId, 'song');
+      if (!seen.has(sid) && next.length < LIMITS.PLAYLIST_SONGS) {
+        seen.add(sid);
+        next.push(sid);
+      }
+    }
+    const path = `users/${uid}/playlists/${playlistId}`;
+    try {
+      await updateDoc(doc(db, 'users', uid, 'playlists', playlistId), {
+        songIds: next,
+        updatedAt: serverTimestamp()
+      });
+      pl.songIds = next;
+      emit();
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, path);
+    }
+  },
+
   async deletePlaylist(playlistId) {
     if (!state.user || !state.isVerified) throw new Error('Sign in with a verified email to delete playlists.');
     const uid = state.user.uid;
