@@ -29,7 +29,7 @@ figure{cursor:pointer}
 dialog{background:var(--bar);color:var(--ink);border:1px solid var(--line);border-radius:12px;width:min(320px,92vw);text-align:center}
 dialog::backdrop{background:#0008}
 dialog .row{justify-content:center}
-#big-d svg{width:220px;height:auto;margin:auto}
+#big-d svg{width:252px;height:auto;margin:auto}
 textarea{width:100%;height:60vh;background:var(--bar);border:1px solid var(--line);border-radius:6px;padding:10px;white-space:pre;margin-top:12px}
 footer{position:fixed;left:0;right:0;bottom:0;background:var(--bar);border-top:1px solid var(--line);padding:0 16px env(safe-area-inset-bottom,0px)}
 footer .row{max-width:720px;margin:8px auto}
@@ -65,8 +65,13 @@ h3{margin:18px 0 0}
 #pin #artist{font-size:.8rem}
 #pin .row{gap:4px;margin:4px 0}
 #pin button{font-size:.75rem;padding:3px 8px}
-#pin #shapes{flex-wrap:wrap;overflow:visible;gap:2px 6px;padding:2px 0;border:0;font-size:.75rem}
-#pin #shapes svg{width:40px;height:auto}
+#pin .tool-row{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 0;gap:6px}
+#pin .tool-row::-webkit-scrollbar{display:none}
+#pin .tool-row button{flex:none;white-space:nowrap}
+#pin #shapes{display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:10px;padding:4px 0 6px;border:0;font-size:.75rem}
+#pin #shapes::-webkit-scrollbar{display:none}
+#pin #shapes figure{flex:none}
+#pin #shapes svg{width:62px;height:auto}
 footer{display:flex;align-items:center;gap:6px;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px))}
 footer .row{display:contents}
 footer button,footer select,footer #bpm{flex:none;font-size:.85rem;padding:6px 10px;height:34px}
@@ -132,7 +137,7 @@ dialog{border-radius:24px}
 .guest-gate p{margin:0 0 14px;color:var(--soft);font-size:.95rem}
 .guest-gate button{background:#FF9F05;color:#17130F;border-color:#FF9F05;font-weight:700}
 :root[data-accent] .guest-gate button{background:var(--chord);border-color:var(--chord);color:#fff}
-#delSong{margin-left:auto}
+#delSong{margin-left:0}
 #toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:.88rem;font-weight:600;z-index:50;box-shadow:0 6px 20px #0004;max-width:90vw;text-align:center}
 dialog#authdlg,dialog#acctdlg{width:min(360px,92vw);padding:22px}
 #authdlg h2,#acctdlg h2{margin:0 0 4px;font-size:1.3rem}
@@ -279,7 +284,7 @@ dialog#metrodlg{width:min(340px,92vw);padding:22px}
  #delSong{margin-left:0}
  #pin #shapes{margin-top:10px;padding:10px 0 2px;border-top:1px solid var(--line);gap:8px 10px;flex-wrap:nowrap;overflow-x:auto}
  #pin #shapes figure{background:var(--bar);border:1px solid var(--line);border-radius:12px;padding:6px 8px;font-size:.78rem}
- #pin #shapes svg{width:50px;height:auto;margin:2px auto 0}
+ #pin #shapes svg{width:72px;height:auto;margin:2px auto 0}
  #stage{display:block;max-width:1180px;margin:0 auto;padding:24px 32px 32px}
  #sheetPane{display:block;min-width:0}
  #view{background:var(--bar);border:1px solid var(--line);border-radius:20px;padding:28px 34px;margin:0;line-height:1.45;overflow-x:auto}
@@ -321,7 +326,7 @@ dialog#metrodlg{width:min(340px,92vw);padding:22px}
  #rail #shapes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border:0;padding:0;overflow:visible}
  #rail #shapes figure{background:var(--bar);border:1px solid var(--line);border-radius:16px;padding:12px 8px;font-size:.88rem;transition:border-color .15s ease,transform .15s ease}
  #rail #shapes figure:hover{border-color:var(--chord);transform:translateY(-1px)}
- #rail #shapes svg{width:76px;height:auto;margin:6px auto 0}
+ #rail #shapes svg{width:98px;height:auto;margin:6px auto 0}
 }
 #popt #pprint{background:var(--chord);border-color:var(--chord);color:#17130F;font-weight:700}
 :root[data-accent] #popt #pprint{color:#fff}
@@ -342,8 +347,8 @@ dialog#metrodlg{width:min(340px,92vw);padding:22px}
  :root[data-accent="green"] .ps-charts figure{color:#2F8A55}
  :root[data-accent="blue"] .ps-charts figure{color:#2F74C0}
  :root[data-accent="rose"] .ps-charts figure{color:#C93B6E}
- .ps-charts svg{stroke:#111!important;fill:#111!important;width:44px;height:auto;margin:2px auto 0}
- .ps-charts svg text{fill:#111!important}
+ .ps-charts svg{stroke:#111!important;fill:#111!important;width:64px;height:auto;margin:2px auto 0}
+ .ps-charts svg text{fill:#111!important;stroke:none!important}
  .ps-charts svg circle+text{fill:#fff!important}
  .ps-body{font-family:'Courier Prime',Courier,monospace;font-size:10.5pt;line-height:1.35;white-space:pre-wrap;color:#111;margin:0}
  .ps-chord{font-weight:700;color:#C44200}
@@ -535,7 +540,7 @@ Continue with Google
 <script>
 const $=id=>document.getElementById(id);
 const N=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],F={Db:'C#',Eb:'D#',Gb:'F#',Ab:'G#',Bb:'A#'};
-const RE=/^[A-G][#b]?(maj|min|m|sus|add|dim|aug)?\d*(sus\d|add\d)?(\/[A-G][#b]?)?$/;
+const RE=/^[A-G][#b]?(maj|min|m|sus|add|dim|aug)?\d*(sus\d|add\d|b\d|#\d)*(\/[A-G][#b]?)?$/;
 const demo={title:'Morning Light',artist:'My own song',text:`Verse
 A              D2
 Morning light is on the floor
@@ -666,28 +671,44 @@ function render(){
  const ri=$('railInstr');if(ri)ri.textContent=inst==='u'?'Ukulele':'Guitar';
  size();
 }
-const OPEN={C:'x32010',D:'xx0232',E:'022100',G:'320003',A:'x02220',Am:'x02210',Dm:'xx0231',Em:'022000',F:'133211',D2:'xx0230',Dsus2:'xx0230',A2:'x02200',C7:'x32310',D7:'xx0212',E7:'020100',G7:'320001',A7:'x02020',B7:'x21202',Cadd9:'x32030','E/G#':'4x2400','D/F#':'200232','G/B':'x20003'};
+const OPEN={C:'x32010',D:'xx0232',E:'022100',G:'320003',A:'x02220',Am:'x02210',Dm:'xx0231',Em:'022000',F:'133211',D2:'xx0230',Dsus2:'xx0230',Dsus4:'xx0233',Dsus:'xx0233',A2:'x02200',Asus2:'x02200',Asus4:'x02230',Asus:'x02230',Esus4:'022200',Esus:'022200',Gsus4:'3x0013',Gsus:'3x0013',Csus4:'x33011',Csus:'x33011',C7:'x32310',D7:'xx0212',E7:'020100',G7:'320001',A7:'x02020',B7:'x21202',Am7:'x02010',Dm7:'xx0211',Em7:'020000',Cmaj7:'x32000',Dmaj7:'xx0222',Fmaj7:'xx3210',Gmaj7:'320002',Amaj7:'x02120',Cadd9:'x32030',Gadd9:'320203',Dadd9:'xx0230',Eadd9:'024100','E/G#':'4x2400','D/F#':'200232','G/B':'x20003','C/E':'032010','C/G':'332010','A/C#':'x42220','F/A':'x03211','F/C':'x33211','G/F#':'2x0003','Am/G':'302210','Em/D':'xx0000'};
+const MULTI_OPEN={
+ C5:[[ -1,3,-1,0,1,-1 ],[ -1,3,5,5,-1,-1 ],[ 8,-1,-1,5,8,8 ],[ 8,10,10,-1,-1,-1 ],[ -1,-1,10,12,13,-1 ]],
+ G5:[[ 3,5,5,-1,-1,-1 ],[ 3,-1,0,0,3,3 ],[ -1,10,12,12,-1,-1 ]],
+ D5:[[ -1,-1,0,2,3,-1 ],[ -1,5,7,7,-1,-1 ],[ 10,12,12,-1,-1,-1 ]],
+ A5:[[ -1,0,2,2,-1,-1 ],[ 5,7,7,-1,-1,-1 ],[ -1,-1,7,9,10,-1 ]],
+ E5:[[ 0,2,2,-1,-1,-1 ],[ -1,7,9,9,-1,-1 ],[ -1,-1,2,4,5,-1 ]],
+ F5:[[ 1,3,3,-1,-1,-1 ],[ -1,8,10,10,-1,-1 ],[ -1,-1,3,5,6,-1 ]],
+ B5:[[ -1,2,4,4,-1,-1 ],[ 7,9,9,-1,-1,-1 ],[ -1,-1,9,11,12,-1 ]]
+};
 const TUNE={g:[40,45,50,55,59,64],u:[67,60,64,69]};
-const KIND={'':[0,4,7],m:[0,3,7],7:[0,4,7,10],m7:[0,3,7,10],maj7:[0,4,7,11],sus:[0,5,7],sus4:[0,5,7],sus2:[0,2,7],2:[0,2,7],add9:[0,4,7,2],dim:[0,3,6],aug:[0,4,8],6:[0,4,7,9],5:[0,7],9:[0,4,7,10,2]};
+const KIND={'':[0,4,7],maj:[0,4,7],m:[0,3,7],min:[0,3,7],7:[0,4,7,10],m7:[0,3,7,10],min7:[0,3,7,10],maj7:[0,4,7,11],sus:[0,5,7],sus4:[0,5,7],'7sus4':[0,5,7,10],sus2:[0,2,7],2:[0,2,7],add9:[0,4,7,2],add2:[0,4,7,2],add4:[0,4,7,5],madd9:[0,3,7,2],dim:[0,3,6],dim7:[0,3,6,9],m7b5:[0,3,6,10],aug:[0,4,8],6:[0,4,7,9],maj6:[0,4,7,9],m6:[0,3,7,9],5:[0,7],9:[0,4,7,10,2],m9:[0,3,7,10,2],maj9:[0,4,7,11,2],'7#9':[0,4,7,10,3],'7b9':[0,4,7,10,1],11:[0,4,7,10,2,5],m11:[0,3,7,10,2,5],13:[0,4,7,10,2,9]};
 const memo={};
 function voicings(c,inst){
  const key=inst+c;if(memo[key])return memo[key];
- const [main,slash]=c.split('/'),m=main.match(/^([A-G][#b]?)(.*)$/),root=idx(m[1]);
- const iv=KIND[m[2]]||KIND[/^m(?!aj)/.test(m[2])?'m':''];
- const all=iv.map(i=>(root+i)%12),bass=slash?idx(slash):root,g=inst==='g';
+ const [main,slash]=c.split('/'),m=main.match(/^([A-G][#b]?)(.*)$/),root=idx(m[1]),qual=m[2]||'';
+ const iv=KIND[qual]||KIND[/^m(?!aj)/.test(qual)?'m':''];
+ const isPow=qual==='5',all=iv.map(i=>(root+i)%12),bass=slash?idx(slash):root,g=inst==='g';
  const need=all.filter((p,i)=>!(iv.length>3&&iv[i]===7)),found=new Map();
- for(let p=1;p<=9;p++){
+ const maxPos=isPow?10:9;
+ for(let p=1;p<=maxPos;p++){
   const opts=TUNE[inst].map(o=>[...(g?[-1]:[]),0,p,p+1,p+2,p+3].filter(f=>f<0||all.includes((o+f)%12)||(g&&(o+f)%12===bass)));
   (function walk(f){
    if(f.length<opts.length){for(const x of opts[f.length])walk([...f,x]);return}
-   const first=f.findIndex(x=>x>=0),on=f.slice(first);
-   if(first<0||on.includes(-1)||on.length<(g?4:4))return;
+   const first=f.findIndex(x=>x>=0);
+   let last=f.length-1;while(last>=0&&f[last]<0)last--;
+   if(first<0||last<first)return;
+   const on=f.slice(first,last+1);
+   if(on.includes(-1))return;
+   const minLen=isPow?(g?2:2):(g?4:4);
+   if(on.length<minLen||(isPow&&on.length>4))return;
    const notes=f.map((x,i)=>x<0?999:TUNE[inst][i]+x),pcs=notes.filter(n=>n<999).map(n=>n%12);
    if(!need.every(n=>pcs.includes(n))||(g&&Math.min(...notes)%12!==bass))return;
    if(fingers(f).some(n=>n>4))return;
    const fr=f.filter(x=>x>0),low=fr.length?Math.min(...fr):0;
-   const score=low*3+first*2+fr.length+(fr.length?Math.max(...fr)-low:0);
-   const id=low+':'+first;
+   const span=fr.length?Math.max(...fr)-low:0;
+   const score=low*3+(isPow?Math.abs(on.length-3)*4:first*2)+fr.length+span;
+   const id=low+':'+first+':'+on.length;
    if(!found.has(id)||score<found.get(id).score)found.set(id,{f,score});
   })([]);
  }
@@ -697,38 +718,78 @@ function voicings(c,inst){
  return memo[key]=list.length?list.slice(0,8):[TUNE[inst].map(()=>-1)];
 }
 // the shapes players normally use, shown first
-const UKE={C:'0003',D:'2220',Dm:'2210',E:'4442',Em:'0432',F:'2010',G:'0232',A:'2100',Am:'2000',B:'4322',Bm:'4222','F#m':'2120','C#m':'1104',C7:'0001',D7:'2223',E7:'1202',G7:'0212',A7:'0100',B7:'2322'};
-const ESHAPE={'':'022100',m:'022000',7:'020100',m7:'020000',sus4:'022200'};
-const ASHAPE={'':'x02220',m:'x02210',7:'x02020',m7:'x02010',maj7:'x02120',sus4:'x02230',sus2:'x02200'};
+const UKE={C:'0003',D:'2220',Dm:'2210',E:'4442',Em:'0432',F:'2010',G:'0232',A:'2100',Am:'2000',B:'4322',Bm:'4222','F#m':'2120','C#m':'1104',C7:'0001',D7:'2223',E7:'1202',G7:'0212',A7:'0100',B7:'2322',Bsus:'4422',Gsus:'0233',Gsus4:'0233',Dsus4:'2230',Asus4:'2200',Csus4:'0013',C5:'0033',D5:'2255',E5:'4402',F5:'5513',G5:'0235',A5:'2450',Bb5:'3561',B5:'4672'};
+const ESHAPE={'':'022100',m:'022000',7:'020100',m7:'020000',sus4:'022200',sus:'022200',5:'022xxx'};
+const ASHAPE={'':'x02220',m:'x02210',7:'x02020',m7:'x02010',maj7:'x02120',sus4:'x02230',sus:'x02230',sus2:'x02200',2:'x02200',5:'x022xx'};
 function standard(c,inst){
  const nums=(s,n=0)=>[...s].map(x=>x==='x'?-1:+x+n);
  if(inst==='u')return UKE[c]?[nums(UKE[c])]:[];
- const out=OPEN[c]?[nums(OPEN[c])]:[];
+ const out=[];
+ const addUnique=f=>{if(!out.some(o=>o.join()===f.join()))out.push(f)};
+ if(MULTI_OPEN[c])MULTI_OPEN[c].forEach(f=>addUnique(f.slice()));
+ if(OPEN[c])addUnique(nums(OPEN[c]));
  const m=c.match(/^([A-G][#b]?)([^\/]*)$/);
  if(m){
-  const r=idx(m[1]);
-  [[ESHAPE[m[2]],(r+8)%12],[ASHAPE[m[2]],(r+3)%12]].filter(x=>x[0]).sort((a,b)=>a[1]-b[1]).forEach(([s,n])=>{const f=nums(s,n);if(!out.some(o=>o.join()===f.join()))out.push(f)});
+  const r=idx(m[1]),q=m[2];
+  [[ESHAPE[q],(r+8)%12],[ASHAPE[q],(r+3)%12]].filter(x=>x[0]).sort((a,b)=>a[1]-b[1]).forEach(([s,n])=>addUnique(nums(s,n)));
  }
  return out;
 }
 function fingers(f){
  const on=f.map((v,i)=>[v,i]).filter(x=>x[0]>0).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
  const out=f.map(()=>0);if(!on.length)return out;
+ // Standard 2- or 3-note power chord fingering (1-3 or 1-3-4)
+ if(on.length<=3&&on.every(([v,i])=>v===on[0][0]||v===on[0][0]+2)&&on.some(([v])=>v===on[0][0]+2)){
+  on.forEach(([v,i],k)=>{out[i]=v===on[0][0]?1:(k===1?3:4)});
+  return out;
+ }
  const low=on[0][0],start=f.indexOf(low),barre=on.length>4&&!f.slice(start).includes(0);
  let n=barre?2:1;
  for(const [v,i] of on)out[i]=barre&&v===low?1:n++;
  return out;
 }
 function diagram(f,nums){
- const hi=Math.max(...f),base=hi>4?Math.min(...f.filter(x=>x>0)):1,w=(f.length-1)*9,d=nums?fingers(f):[];
+ const posFrets=f.filter(x=>x>0);
+ const hi=posFrets.length?Math.max(...posFrets):0;
+ const lo=posFrets.length?Math.min(...posFrets):1;
+ const base=hi>4?lo:1;
+ const frets=Math.max(4,hi-base+1);
+ const nStr=f.length;
+ const labels=nStr===4?['G','C','E','A']:['E','A','D','G','B','E'];
+ const dy=10,dx=14;
+ const x0=15,y0=base>1?13:7;
+ const w=frets*dx,h=(nStr-1)*dy;
+ const vw=x0+w+17,vh=y0+h+8;
+ const d=nums?fingers(f):[];
  let s='';
- for(let i=0;i<f.length;i++)s+=`<path d="M${8+i*9} 14v48"/>`;
- for(let i=0;i<5;i++)s+=`<path d="M8 ${14+i*12}h${w}" ${!i&&base===1?'stroke-width="4"':''}/>`;
- f.forEach((v,i)=>{const x=8+i*9;
-  if(v>0){s+=`<circle cx="${x}" cy="${8+(v-base+1)*12}" r="${nums?4.4:3.5}"/>`;if(nums)s+=`<text x="${x}" y="${10.3+(v-base+1)*12}" font-size="6.5" text-anchor="middle" stroke="none" style="fill:var(--bar)">${d[i]}</text>`}
-  else s+=`<text x="${x}" y="9" font-size="9" text-anchor="middle" stroke="none">${v?'×':'○'}</text>`});
- if(base>1)s+=`<text x="0" y="24" font-size="9" stroke="none">${base}</text>`;
- return `<svg width="${w+17}" height="66" viewBox="0 0 ${w+17} 66">${s}</svg>`;
+ // Horizontal strings (top = highest string, bottom = lowest string)
+ for(let r=0;r<nStr;r++){
+  const y=y0+r*dy;
+  s+=`<path d="M${x0} ${y}h${w}" stroke-opacity=".38" stroke-width="1"/>`;
+ }
+ // Vertical frets (left = nut or starting fret)
+ for(let c=0;c<=frets;c++){
+  const x=x0+c*dx;
+  const isNut=!c&&base===1;
+  s+=`<path d="M${x} ${y0}v${h}" ${isNut?'stroke-width="3.2"':'stroke-opacity=".38" stroke-width="1"'}/>`;
+ }
+ if(base>1){
+  s+=`<text x="${x0+dx/2}" y="${y0-4}" font-size="8.2" font-weight="700" text-anchor="middle" stroke="none">${base}</text>`;
+ }
+ // String labels (left), dots (middle), open/mute markers (right)
+ for(let r=0;r<nStr;r++){
+  const si=nStr-1-r;
+  const v=f[si],y=y0+r*dy;
+  s+=`<text x="${x0-9}" y="${y+2.6}" font-size="7.2" text-anchor="middle" stroke="none" style="fill:var(--soft)">${labels[si]}</text>`;
+  if(v>0){
+   const cx=x0+(v-base+0.5)*dx;
+   s+=`<circle cx="${cx}" cy="${y}" r="${nums?4.3:3.5}" stroke="none"/>`;
+   if(nums)s+=`<text x="${cx}" y="${y+2.3}" font-size="6.4" font-weight="700" text-anchor="middle" stroke="none" style="fill:var(--bar)">${d[si]}</text>`;
+  }else{
+   s+=`<text x="${x0+w+9}" y="${y+3}" font-size="9" text-anchor="middle" stroke="none">${v?'×':'○'}</text>`;
+  }
+ }
+ return `<svg width="${vw}" height="${vh}" viewBox="0 0 ${vw} ${vh}">${s}</svg>`;
 }
 let chord,pos=0,inst='g';
 function show(){
