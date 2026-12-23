@@ -30,6 +30,12 @@ dialog{background:var(--bar);color:var(--ink);border:1px solid var(--line);borde
 dialog::backdrop{background:#0008}
 dialog .row{justify-content:center}
 #big-d svg{width:252px;height:auto;margin:auto}
+#big-d.is-piano svg{width:100%;max-width:296px;height:auto;margin:4px auto 0}
+.piano-notes{margin:8px 0 0;font-weight:700;font-size:.98rem;letter-spacing:.08em;color:var(--ink)}
+.piano-inv{margin:2px 0 0;font-size:.76rem;color:var(--soft);font-weight:500}
+dialog#pop{width:min(344px,94vw);padding:18px 16px}
+dialog#pop .inst-row{gap:6px;flex-wrap:nowrap}
+dialog#pop .inst-row button{flex:1;padding:7px 8px;font-size:.88rem;white-space:nowrap}
 textarea{width:100%;height:60vh;background:var(--bar);border:1px solid var(--line);border-radius:6px;padding:10px;white-space:pre;margin-top:12px}
 footer{position:fixed;left:0;right:0;bottom:0;background:var(--bar);border-top:1px solid var(--line);padding:0 16px env(safe-area-inset-bottom,0px)}
 footer .row{max-width:720px;margin:8px auto}
@@ -72,6 +78,7 @@ h3{margin:18px 0 0}
 #pin #shapes::-webkit-scrollbar{display:none}
 #pin #shapes figure{flex:none}
 #pin #shapes svg{width:62px;height:auto}
+#pin #shapes svg.piano-svg{width:96px;height:auto;margin-top:2px}
 footer{display:flex;align-items:center;gap:6px;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px))}
 footer .row{display:contents}
 footer button,footer select,footer #bpm{flex:none;font-size:.85rem;padding:6px 10px;height:34px}
@@ -285,6 +292,7 @@ dialog#metrodlg{width:min(340px,92vw);padding:22px}
  #pin #shapes{margin-top:10px;padding:10px 0 2px;border-top:1px solid var(--line);gap:8px 10px;flex-wrap:nowrap;overflow-x:auto}
  #pin #shapes figure{background:var(--bar);border:1px solid var(--line);border-radius:12px;padding:6px 8px;font-size:.78rem}
  #pin #shapes svg{width:72px;height:auto;margin:2px auto 0}
+ #pin #shapes svg.piano-svg{width:104px;height:auto;margin:3px auto 0}
  #stage{display:block;max-width:1180px;margin:0 auto;padding:24px 32px 32px}
  #sheetPane{display:block;min-width:0}
  #view{background:var(--bar);border:1px solid var(--line);border-radius:20px;padding:28px 34px;margin:0;line-height:1.45;overflow-x:auto}
@@ -327,6 +335,7 @@ dialog#metrodlg{width:min(340px,92vw);padding:22px}
  #rail #shapes figure{background:var(--bar);border:1px solid var(--line);border-radius:16px;padding:12px 8px;font-size:.88rem;transition:border-color .15s ease,transform .15s ease}
  #rail #shapes figure:hover{border-color:var(--chord);transform:translateY(-1px)}
  #rail #shapes svg{width:98px;height:auto;margin:6px auto 0}
+ #rail #shapes svg.piano-svg{width:100%;max-width:116px;height:auto;margin:6px auto 0}
 }
 #popt #pprint{background:var(--chord);border-color:var(--chord);color:#17130F;font-weight:700}
 :root[data-accent] #popt #pprint{color:#fff}
@@ -347,9 +356,10 @@ dialog#metrodlg{width:min(340px,92vw);padding:22px}
  :root[data-accent="green"] .ps-charts figure{color:#2F8A55}
  :root[data-accent="blue"] .ps-charts figure{color:#2F74C0}
  :root[data-accent="rose"] .ps-charts figure{color:#C93B6E}
- .ps-charts svg{stroke:#111!important;fill:#111!important;width:64px;height:auto;margin:2px auto 0}
- .ps-charts svg text{fill:#111!important;stroke:none!important}
- .ps-charts svg circle+text{fill:#fff!important}
+ .ps-charts svg:not(.piano-svg){stroke:#111!important;fill:#111!important;width:64px;height:auto;margin:2px auto 0}
+ .ps-charts svg:not(.piano-svg) text{fill:#111!important;stroke:none!important}
+ .ps-charts svg:not(.piano-svg) circle+text{fill:#fff!important}
+ .ps-charts svg.piano-svg{width:94px;height:auto;margin:3px auto 0}
  .ps-body{font-family:'Courier Prime',Courier,monospace;font-size:10.5pt;line-height:1.35;white-space:pre-wrap;color:#111;margin:0}
  .ps-chord{font-weight:700;color:#C44200}
  :root[data-accent="green"] .ps-chord{color:#2F8A55}
@@ -547,7 +557,7 @@ dialog#slidedlg.is-clear .sl-canvas,dialog#slidedlg.is-black .sl-canvas{opacity:
 <label class="opt">Appearance<select id="mode"><option value="">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
 <label class="opt">Color theme<select id="accent"><option value="">AeChord amber</option><option value="green">Green</option><option value="blue">Blue</option><option value="rose">Rose</option></select></label>
 <label class="opt">Song text size<input id="fs" type="range" min="11" max="31" step="2"></label>
-<label class="opt">Chord shapes<select id="instr"><option value="g">Guitar</option><option value="u">Ukulele</option></select></label>
+<label class="opt">Chord shapes<select id="instr"><option value="g">Guitar</option><option value="u">Ukulele</option><option value="p">Piano</option></select></label>
 <div class="row"><button id="setclose">Done</button></div>
 </dialog>
 <dialog id="noticedlg" aria-labelledby="noticeH" style="width:min(380px,92vw);padding:22px;text-align:left">
@@ -567,7 +577,7 @@ dialog#slidedlg.is-clear .sl-canvas,dialog#slidedlg.is-black .sl-canvas{opacity:
 </dialog>
 <div id="printSheet" aria-hidden="true"></div>
 <dialog id="pop" aria-labelledby="name">
-<div class="row"><button id="gtr" aria-pressed="true">Guitar</button><button id="uke" aria-pressed="false">Ukulele</button></div>
+<div class="row inst-row"><button id="gtr" aria-pressed="true">Guitar</button><button id="uke" aria-pressed="false">Ukulele</button><button id="piano" aria-pressed="false">Piano</button></div>
 <h2 id="name"></h2><div id="big-d"></div>
 <div class="row"><button id="prev" aria-label="Previous shape">‹</button><span id="count"></span><button id="next" aria-label="Next shape">›</button></div>
 <div class="row"><button id="strum">Play</button><button id="close">Close</button></div>
@@ -901,9 +911,9 @@ function render(){
   }
   return out;
  }).join('\n');
- $('shapes').innerHTML=[...used].map(c=>`<figure tabindex="0" data-c="${c}">${c}${diagram(voicings(c,inst)[0])}</figure>`).join('')||'Add chords to see their shapes.';
+ $('shapes').innerHTML=[...used].map(c=>`<figure tabindex="0" data-c="${c}">${c}${inst==='p'?pianoDiagram(pianoVoicings(c)[0],true):diagram(voicings(c,inst)[0])}</figure>`).join('')||'Add chords to see their shapes.';
  const ko=$('keyOffset');if(ko)ko.textContent=semis===0?'':(semis>0?'+':'')+semis;
- const ri=$('railInstr');if(ri)ri.textContent=inst==='u'?'Ukulele':'Guitar';
+ const ri=$('railInstr');if(ri)ri.textContent=inst==='u'?'Ukulele':inst==='p'?'Piano':'Guitar';
  size();
 }
 const OPEN={C:'x32010',D:'xx0232',E:'022100',G:'320003',A:'x02220',Am:'x02210',Dm:'xx0231',Em:'022000',F:'133211',D2:'xx0230',Dsus2:'xx0230',Dsus4:'xx0233',Dsus:'xx0233',A2:'x02200',Asus2:'x02200',Asus4:'x02230',Asus:'x02230',Esus4:'022200',Esus:'022200',Gsus4:'3x0013',Gsus:'3x0013',Csus4:'x33011',Csus:'x33011',C7:'x32310',D7:'xx0212',E7:'020100',G7:'320001',A7:'x02020',B7:'x21202',Am7:'x02010',Dm7:'xx0211',Em7:'020000',Cmaj7:'x32000',Dmaj7:'xx0222',Fmaj7:'xx3210',Gmaj7:'320002',Amaj7:'x02120',Cadd9:'x32030',Gadd9:'320203',Dadd9:'xx0230',Eadd9:'024100','E/G#':'4x2400','D/F#':'200232','G/B':'x20003','C/E':'032010','C/G':'332010','A/C#':'x42220','F/A':'x03211','F/C':'x33211','G/F#':'2x0003','Am/G':'302210','Em/D':'xx0000'};
@@ -1026,23 +1036,124 @@ function diagram(f,nums){
  }
  return `<svg width="${vw}" height="${vh}" viewBox="0 0 ${vw} ${vh}">${s}</svg>`;
 }
-let chord,pos=0,inst='g';
+// Piano chord voicings & 2-octave keyboard diagram (chart-accurate inversions, logo-yellow #FF9F05)
+const P_SHARP=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const P_FLAT=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+const P_FLAT_KEYS=new Set(['F','Bb','Eb','Ab','Db','Gb','Dm','Gm','Cm','Fm','Bbm','Ebm']);
+const pMemo={};
+function pianoNoteName(pc,rootName,qual){
+ pc=((pc%12)+12)%12;
+ const flatBase=rootName.includes('b')||P_FLAT_KEYS.has(rootName)||((qual==='m'||qual==='min'||qual==='dim'||qual==='dim7'||qual==='m7'||qual==='min7'||qual==='m7b5'||qual==='7'||qual==='m9'||qual==='m11'||qual==='7b9')&&!rootName.includes('#')&&!['E','A','B','D','G'].includes(rootName));
+ if(qual==='aug'&&['C','D','E','G','A','B','F#'].includes(rootName))return P_SHARP[pc];
+ if(rootName==='F#'&&(qual===''||qual==='maj'||qual==='7'||qual==='maj7'))return pc===10?'A♯':pc===1?'C♯':pc===6?'F♯':P_SHARP[pc];
+ return (flatBase?P_FLAT:P_SHARP)[pc];
+}
+function pianoVoicings(c){
+ if(pMemo[c])return pMemo[c];
+ const [main,slash]=c.split('/');
+ const m=main.match(/^([A-G][#b]?)(.*)$/);
+ if(!m)return [{notes:[0,4,7],labels:['C','E','G'],name:'Root position'}];
+ const rootName=m[1],qual=m[2]||'',root=idx(rootName);
+ const iv=KIND[qual]||KIND[/^m(?!aj)/.test(qual)?'m':''];
+ const pcs=[];
+ for(const semi of iv){const p=(root+semi)%12;if(!pcs.includes(p))pcs.push(p)}
+ const bassPc=slash?idx(slash):null;
+ const buildInv=(rot,label)=>{
+  const notes=[];
+  for(let k=0;k<rot.length;k++){
+   let n=rot[k];
+   if(k>0){while(n<=notes[k-1])n+=12}
+   notes.push(n);
+  }
+  const hi=Math.max(...notes),lo=Math.min(...notes);
+  if(hi>23&&lo>=12)for(let k=0;k<notes.length;k++)notes[k]-=12;
+  return {notes,labels:rot.map(pc=>pianoNoteName(pc,rootName,qual)),name:label};
+ };
+ const out=[];
+ const invNames=['Root position','1st inversion','2nd inversion','3rd inversion','4th inversion','5th inversion'];
+ const maxInv=Math.min(pcs.length,4);
+ const invOrder=[];
+ for(let i=0;i<maxInv;i++)invOrder.push(i);
+ if(bassPc!==null&&bassPc!==root){
+  const matchIdx=pcs.indexOf(bassPc);
+  if(matchIdx>=0){
+   const k=invOrder.indexOf(matchIdx);
+   if(k>=0)invOrder.splice(k,1);
+   invOrder.unshift(matchIdx);
+  }else{
+   const rot=[bassPc,...pcs];
+   out.push(buildInv(rot,`Bass ${pianoNoteName(bassPc,slash,qual)}`));
+  }
+ }
+ for(const i of invOrder){
+  const rot=[...pcs.slice(i),...pcs.slice(0,i)];
+  const label=(bassPc!==null&&rot[0]===bassPc&&bassPc!==root)?`${invNames[i]||`Inversion ${i}`} (bass ${pianoNoteName(bassPc,slash,qual)})`:(invNames[i]||`Inversion ${i}`);
+  out.push(buildInv(rot,label));
+ }
+ return pMemo[c]=out.length?out:[{notes:[root,root+4,root+7],labels:[rootName],name:'Root position'}];
+}
+function pianoDiagram(v,compact){
+ const active=new Set(v.notes);
+ const octaves=Math.max(...v.notes)>=24?3:2;
+ const wW=20,wH=84,bW=12.4,bH=51;
+ const vw=octaves*7*wW+2,vh=wH+2;
+ const WHITE=[0,2,4,5,7,9,11];
+ const BLACK=[[0,1],[1,3],[3,6],[4,8],[5,10]];
+ const hl='#FF9F05',hlStroke='#B86D00';
+ let whites='',blacks='';
+ for(let o=0;o<octaves;o++){
+  WHITE.forEach((pc,wi)=>{
+   const midi=o*12+pc,x=1+(o*7+wi)*wW,on=active.has(midi);
+   whites+=`<rect x="${x}" y="1" width="${wW}" height="${wH}" rx="1.5" fill="${on?hl:'#FFFFFF'}" stroke="${on?hlStroke:'#222222'}" stroke-width="1"/>`;
+  });
+  BLACK.forEach(([wi,pc])=>{
+   const midi=o*12+pc,x=1+(o*7+wi+1)*wW-bW/2,on=active.has(midi);
+   blacks+=`<rect x="${x}" y="1" width="${bW}" height="${bH}" rx="1.5" fill="${on?hl:'#121212'}" stroke="${on?hlStroke:'#121212'}" stroke-width="1"/>`;
+  });
+ }
+ const svg=`<svg class="piano-svg" width="${vw}" height="${vh}" viewBox="0 0 ${vw} ${vh}" role="img" aria-label="Piano chord ${v.labels.join(' ')}">${whites}${blacks}</svg>`;
+ if(compact)return svg;
+ return `${svg}<div class="piano-notes">${v.labels.join(' &nbsp; ')}</div><div class="piano-inv">${v.name}</div>`;
+}
+let chord,pos=0,inst='g',popView='g';
 function show(){
- const v=voicings(chord,inst);pos=(pos+v.length)%v.length;
- $('name').textContent=chord;$('big-d').innerHTML=diagram(v[pos],true);
- $('count').textContent=`${pos+1} of ${v.length}`;
- $('gtr').ariaPressed=String(inst==='g');$('uke').ariaPressed=String(inst==='u');
+ $('name').textContent=chord;
+ const isP=popView==='p';
+ const big=$('big-d');
+ big.classList.toggle('is-piano',isP);
+ if(isP){
+  const v=pianoVoicings(chord);pos=(pos+v.length)%v.length;
+  big.innerHTML=pianoDiagram(v[pos]);
+  $('count').textContent=`${pos+1} of ${v.length}`;
+ }else{
+  const gInst=inst==='p'?'g':inst;
+  const v=voicings(chord,gInst);pos=(pos+v.length)%v.length;
+  big.innerHTML=diagram(v[pos],true);
+  $('count').textContent=`${pos+1} of ${v.length}`;
+ }
+ $('gtr').ariaPressed=String(popView==='g');
+ $('uke').ariaPressed=String(popView==='u');
+ $('piano').ariaPressed=String(popView==='p');
 }
 function openChord(e){
  const el=e.target.closest('[data-c]');if(!el)return;
- chord=el.dataset.c;pos=0;show();$('pop').showModal();
+ chord=el.dataset.c;pos=0;popView=inst;show();$('pop').showModal();
 }
 for(const id of ['view','shapes']){$(id).onclick=openChord;$(id).onkeydown=e=>{if(e.key==='Enter')openChord(e)}}
 $('prev').onclick=()=>{pos--;show()};$('next').onclick=()=>{pos++;show()};
-$('gtr').onclick=()=>{inst='g';pos=0;show()};$('uke').onclick=()=>{inst='u';pos=0;show()};
+$('gtr').onclick=()=>{inst='g';popView='g';pos=0;show()};
+$('uke').onclick=()=>{inst='u';popView='u';pos=0;show()};
+$('piano').onclick=()=>{popView='p';pos=0;show()};
 $('close').onclick=()=>$('pop').close();
 $('pop').onclick=e=>{if(e.target===$('pop'))$('pop').close()};
-$('strum').onclick=()=>voicings(chord,inst)[pos].forEach((f,i)=>{if(f>=0)setTimeout(()=>tone(440*2**((TUNE[inst][i]+f-69)/12),1.8),i*45)});
+$('strum').onclick=()=>{
+ if(popView==='p'){
+  pianoVoicings(chord)[pos].notes.forEach((m,i)=>setTimeout(()=>tone(440*2**((60+m-69)/12),2.0,.28),i*35));
+ }else{
+  const gInst=inst==='p'?'g':inst;
+  voicings(chord,gInst)[pos].forEach((f,i)=>{if(f>=0)setTimeout(()=>tone(440*2**((TUNE[gInst][i]+f-69)/12),1.8),i*45)});
+ }
+};
 let px=17;
 function size(){
  let s=px;
@@ -1515,17 +1626,44 @@ async function pdf(items,name,btn){
   let y=100;
   if($('ot').checked){
    const names=[...new Set(all.filter(isChord).join(' ').trim().split(/\s+/).filter(Boolean))];
-   names.forEach((c,k)=>{
-    const x=42+(k%9)*57,top=y+Math.floor(k/9)*78,f=voicings(c,inst)[0],hi=Math.max(...f),base=hi>4?Math.min(...f.filter(v=>v>0)):1,w=(f.length-1)*7;
-    doc.setFont('helvetica','bold').setFontSize(10).setTextColor({green:'#2F8A55',blue:'#2F74C0',rose:'#C93B6E'}[document.documentElement.dataset.accent]||'#D84A04').text(c,x,top);doc.setTextColor('#000000');
-    doc.setLineWidth(.6);
-    for(let n=0;n<5;n++)doc.line(x,top+14+n*11,x+w,top+14+n*11);
-    f.forEach((v,n)=>{const sx=x+n*7;doc.line(sx,top+14,sx,top+58);
-     if(v>0)doc.setFillColor('#000000').circle(sx,top+8.5+(v-base+1)*11,2.8,'F');
-     else doc.setFontSize(7).text(v?'x':'o',sx-2,top+11)});
-    if(base>1)doc.setFontSize(7).text(String(base),x-7,top+22);
-   });
-   if(names.length)y+=Math.ceil(names.length/9)*78+10;
+   if(inst==='p'){
+    const cols=5,cellW=103,rowH=52;
+    const WHITE=[0,2,4,5,7,9,11],BLACK=[[0,1],[1,3],[3,6],[4,8],[5,10]];
+    names.forEach((c,k)=>{
+     const x=42+(k%cols)*cellW,top=y+Math.floor(k/cols)*rowH;
+     const v=pianoVoicings(c)[0],active=new Set(v.notes);
+     const wW=6.4,wH=26,bW=4,bH=16;
+     doc.setFont('helvetica','bold').setFontSize(9).setTextColor({green:'#2F8A55',blue:'#2F74C0',rose:'#C93B6E'}[document.documentElement.dataset.accent]||'#D84A04').text(c,x,top);
+     doc.setLineWidth(.45);
+     for(let o=0;o<2;o++){
+      WHITE.forEach((pc,wi)=>{
+       const on=active.has(o*12+pc),kx=x+(o*7+wi)*wW;
+       if(on){doc.setFillColor('#FF9F05');doc.setDrawColor('#B86D00');doc.rect(kx,top+5,wW,wH,'FD')}
+       else{doc.setFillColor('#FFFFFF');doc.setDrawColor('#222222');doc.rect(kx,top+5,wW,wH,'FD')}
+      });
+      BLACK.forEach(([wi,pc])=>{
+       const on=active.has(o*12+pc),kx=x+(o*7+wi+1)*wW-bW/2;
+       if(on){doc.setFillColor('#FF9F05');doc.setDrawColor('#B86D00');doc.rect(kx,top+5,bW,bH,'FD')}
+       else{doc.setFillColor('#121212');doc.setDrawColor('#121212');doc.rect(kx,top+5,bW,bH,'FD')}
+      });
+     }
+     doc.setTextColor('#444444').setFont('helvetica','normal').setFontSize(6.8).text(v.labels.join(' ').replace(/♯/g,'#').replace(/♭/g,'b'),x,top+38);
+     doc.setTextColor('#000000').setDrawColor('#000000');
+    });
+    if(names.length)y+=Math.ceil(names.length/cols)*rowH+10;
+   }else{
+    names.forEach((c,k)=>{
+     const x=42+(k%9)*57,top=y+Math.floor(k/9)*78,f=voicings(c,inst)[0],hi=Math.max(...f),base=hi>4?Math.min(...f.filter(v=>v>0)):1,w=(f.length-1)*7;
+     doc.setFont('helvetica','bold').setFontSize(10).setTextColor({green:'#2F8A55',blue:'#2F74C0',rose:'#C93B6E'}[document.documentElement.dataset.accent]||'#D84A04').text(c,x,top);doc.setTextColor('#000000');
+     doc.setLineWidth(.6);
+     for(let n=0;n<5;n++)doc.line(x,top+14+n*11,x+w,top+14+n*11);
+     f.forEach((v,n)=>{const sx=x+n*7;doc.line(sx,top+14,sx,top+58);
+      if(v>0)doc.setFillColor('#000000').circle(sx,top+8.5+(v-base+1)*11,2.8,'F');
+      else doc.setFontSize(7).text(v?'x':'o',sx-2,top+11)});
+     if(base>1)doc.setFontSize(7).text(String(base),x-7,top+22);
+    });
+    if(names.length)y+=Math.ceil(names.length/9)*78+10;
+   }
   }
   lines.forEach((l,n)=>{
    if(y>800||(isChord(l)&&y>785&&n<lines.length-1)){doc.addPage();y=50}
@@ -1547,7 +1685,7 @@ function printItems(items){
   const all=String(s.text||'').split('\n');
   const lines=showChords?all:all.filter(l=>!isChord(l));
   const names=showCharts?[...new Set(all.filter(isChord).join(' ').trim().split(/\s+/).filter(Boolean))]:[];
-  const charts=names.length?`<div class="ps-charts">${names.map(c=>`<figure>${esc(c)}${diagram(voicings(c,inst)[0])}</figure>`).join('')}</div>`:'';
+  const charts=names.length?`<div class="ps-charts">${names.map(c=>`<figure>${esc(c)}${inst==='p'?pianoDiagram(pianoVoicings(c)[0],true):diagram(voicings(c,inst)[0])}</figure>`).join('')}</div>`:'';
   const body=lines.map(l=>isChord(l)?`<span class="ps-chord">${esc(l)}</span>`:esc(l)).join('\n');
   return `<section class="ps-song"><div class="ps-head"><div><h1>${esc(s.title||'Untitled')}</h1>${s.artist?`<p>${esc(s.artist)}</p>`:''}</div>${logoSrc?`<img src="${logoSrc}" alt="">`:''}</div>${charts}<pre class="ps-body">${body}</pre></section>`;
  }).join('');
@@ -2477,7 +2615,7 @@ function apply(k,v){
  if(k==='theme'){if(v)d.dataset.theme=v;else delete d.dataset.theme}
  if(k==='accent'){if(v)d.dataset.accent=v;else delete d.dataset.accent}
  if(k==='px'&&v){px=+v;$('fit').ariaPressed='false';size()}
- if(k==='instr'&&v){inst=v;render()}
+ if(k==='instr'&&v){inst=v;popView=v;render()}
 }
 for(const k of ['accent','px','instr'])apply(k,get(k));
 document.querySelectorAll('.gear').forEach(b=>b.onclick=()=>{$('mode').value=get('theme');$('accent').value=get('accent');$('fs').value=px;$('instr').value=inst;updateImportUI();$('set').showModal()});
