@@ -297,6 +297,34 @@ dialog#metrodlg{width:min(340px,92vw);padding:22px}
  #rail #shapes figure:hover{border-color:var(--chord);transform:translateY(-1px)}
  #rail #shapes svg{width:76px;height:auto;margin:6px auto 0}
 }
+#popt #pprint{background:var(--chord);border-color:var(--chord);color:#17130F;font-weight:700}
+:root[data-accent] #popt #pprint{color:#fff}
+#printSheet{display:none}
+@media print{
+ @page{margin:14mm}
+ html,body{background:#fff!important;color:#111!important;height:auto!important;overflow:visible!important;display:block!important;padding:0!important;margin:0!important}
+ #lib,#sideResizer,main,footer,dialog,#toast{display:none!important}
+ #printSheet{display:block!important;background:#fff;color:#111;font-family:'Poppins',sans-serif}
+ .ps-song{break-after:page;page-break-after:always}
+ .ps-song:last-child{break-after:auto;page-break-after:auto}
+ .ps-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:1px solid #ddd;padding-bottom:8px;margin-bottom:12px}
+ .ps-head h1{margin:0;font-size:18pt;font-weight:700;color:#111;line-height:1.15}
+ .ps-head p{margin:3px 0 0;font-size:10.5pt;color:#555}
+ .ps-head img{width:34px;height:34px;border-radius:6px;flex:none}
+ .ps-charts{display:flex;flex-wrap:wrap;gap:10px 14px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid #eee}
+ .ps-charts figure{margin:0;text-align:center;font-size:8.5pt;font-weight:700;color:#C44200;break-inside:avoid}
+ :root[data-accent="green"] .ps-charts figure{color:#2F8A55}
+ :root[data-accent="blue"] .ps-charts figure{color:#2F74C0}
+ :root[data-accent="rose"] .ps-charts figure{color:#C93B6E}
+ .ps-charts svg{stroke:#111!important;fill:#111!important;width:44px;height:auto;margin:2px auto 0}
+ .ps-charts svg text{fill:#111!important}
+ .ps-charts svg circle+text{fill:#fff!important}
+ .ps-body{font-family:'Courier Prime',Courier,monospace;font-size:10.5pt;line-height:1.35;white-space:pre-wrap;color:#111;margin:0}
+ .ps-chord{font-weight:700;color:#C44200}
+ :root[data-accent="green"] .ps-chord{color:#2F8A55}
+ :root[data-accent="blue"] .ps-chord{color:#2F74C0}
+ :root[data-accent="rose"] .ps-chord{color:#C93B6E}
+}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
@@ -394,12 +422,13 @@ dialog#metrodlg{width:min(340px,92vw);padding:22px}
 <div class="row"><button type="button" id="noticeClose">Close</button></div>
 </dialog>
 <dialog id="popt" aria-labelledby="poh">
-<h2 id="poh">Print to PDF</h2>
+<h2 id="poh">Print &amp; PDF</h2>
 <label class="pick"><input type="checkbox" id="ol">Lyrics only</label>
 <label class="pick"><input type="checkbox" id="oc" checked>Lyrics and chords</label>
 <label class="pick"><input type="checkbox" id="ot">Include chord charts</label>
-<div class="row"><button id="pgo">Save PDF</button><button id="pno">Close</button></div>
+<div class="row"><button type="button" id="pprint">Print</button><button type="button" id="pgo">Download PDF</button><button type="button" id="pno">Close</button></div>
 </dialog>
+<div id="printSheet" aria-hidden="true"></div>
 <dialog id="pop" aria-labelledby="name">
 <div class="row"><button id="gtr" aria-pressed="true">Guitar</button><button id="uke" aria-pressed="false">Ukulele</button></div>
 <h2 id="name"></h2><div id="big-d"></div>
@@ -997,12 +1026,31 @@ async function pdf(items,name,btn){
  try{await dl.save({filename:(name||'song').replace(/[\\/:*?"<>|]/g,'')+'.pdf',data:doc.output('blob')});say('Saved')}
  catch(e){say(e.code==='declined'?'Cancelled':'Couldn’t save')}
 }
+function printItems(items){
+ const sheet=$('printSheet');
+ const showChords=$('oc').checked,showCharts=$('ot').checked;
+ const logo=document.querySelector('.top img');
+ const logoSrc=logo?logo.src:'';
+ sheet.innerHTML=items.map(s=>{
+  const all=String(s.text||'').split('\n');
+  const lines=showChords?all:all.filter(l=>!isChord(l));
+  const names=showCharts?[...new Set(all.filter(isChord).join(' ').trim().split(/\s+/).filter(Boolean))]:[];
+  const charts=names.length?`<div class="ps-charts">${names.map(c=>`<figure>${esc(c)}${diagram(voicings(c,inst)[0])}</figure>`).join('')}</div>`:'';
+  const body=lines.map(l=>isChord(l)?`<span class="ps-chord">${esc(l)}</span>`:esc(l)).join('\n');
+  return `<section class="ps-song"><div class="ps-head"><div><h1>${esc(s.title||'Untitled')}</h1>${s.artist?`<p>${esc(s.artist)}</p>`:''}</div>${logoSrc?`<img src="${logoSrc}" alt="">`:''}</div>${charts}<pre class="ps-body">${body}</pre></section>`;
+ }).join('');
+ $('popt').close();
+ setTimeout(()=>{window.print()},80);
+}
+window.addEventListener('afterprint',()=>{const s=$('printSheet');if(s)s.innerHTML=''});
 let job;
 const ask=(items,name)=>{job=[items,name];$('popt').showModal()};
 $('ol').onchange=()=>{$('oc').checked=!$('ol').checked};
 $('oc').onchange=()=>{$('ol').checked=!$('oc').checked};
+$('pprint').onclick=()=>printItems(job[0]);
 $('pgo').onclick=()=>pdf(job[0],job[1],$('pgo'));
 $('pno').onclick=()=>$('popt').close();
+$('popt').onclick=e=>{if(e.target===$('popt'))$('popt').close()};
 printBtn.onclick=()=>{const s=songs[cur];ask([{title:s.title,artist:s.artist,text:$('src').hidden?$('view').textContent:$('src').value}],s.title)};
 $('list').addEventListener('click',e=>{
  const b=e.target.closest('.printpl');if(!b)return;
