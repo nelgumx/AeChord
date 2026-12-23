@@ -361,13 +361,17 @@ dialog#metrodlg{width:min(340px,92vw);padding:22px}
 .pl-toolbar button{font-size:.82rem;padding:6px 10px;border-radius:999px;white-space:nowrap}
 .pl-toolbar .pl-present{background:var(--chord);border-color:var(--chord);color:#17130F;font-weight:700;padding:6px 14px}
 :root[data-accent] .pl-toolbar .pl-present{color:#fff}
-.pl-song-row{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:6px 0}
+.pl-song-row{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:6px 4px;background:var(--bg);position:relative;border-radius:10px;transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s ease,background-color .16s ease}
+.pl-song-row.is-dragging{z-index:20;background:var(--bar);box-shadow:0 10px 28px rgba(0,0,0,.18),0 0 0 1.5px var(--chord);transition:box-shadow .16s ease,background-color .16s ease;opacity:.96}
+.pl-song-row.is-dragging .pl-drag{color:var(--chord)}
+body.pl-reordering{user-select:none;-webkit-user-select:none}
 .pl-song-row .pl-num{width:22px;text-align:center;font-size:.8rem;font-weight:700;color:var(--soft);flex:none;font-variant-numeric:tabular-nums}
 .pl-song-row .open{flex:1;min-width:0;text-align:left;border:0;background:none;padding:4px 2px;font-size:1.02rem;line-height:1.25}
 .pl-song-row .open small{display:block;color:var(--soft);font-size:.84rem}
-.pl-move{display:flex;gap:3px;flex:none}
-.pl-move button{width:30px;height:30px;padding:0;border-radius:8px;font-size:.85rem;line-height:1;display:inline-flex;align-items:center;justify-content:center;background:var(--bar);border:1px solid var(--line)}
-.pl-move button:disabled{opacity:.35;cursor:default}
+.pl-drag{width:40px;height:40px;padding:0;border:0;background:none;color:var(--soft);border-radius:10px;flex:none;display:inline-flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;transition:color .12s ease,background-color .12s ease}
+.pl-drag:hover{color:var(--ink);background:var(--bar)}
+.pl-drag:active{cursor:grabbing;color:var(--chord);background:var(--bar)}
+.pl-drag svg{display:block;width:20px;height:20px;fill:currentColor;stroke:none;pointer-events:none}
 /* Worship slideshow presenter */
 dialog#slidedlg{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#0D0A08;color:#FAF6F0;overflow:hidden}
 dialog#slidedlg[open]{display:flex;flex-direction:column}
@@ -1255,9 +1259,10 @@ function playlists(l){
  const q=$('q').value.trim().toLowerCase();
  const mine=q?ordered.filter(s=>((s.title||'')+' '+(s.artist||'')).toLowerCase().includes(q)):ordered;
  const cloudOnly=l.filter(s=>!s.isStarter);
+ const dragIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l3.5 4h-7L12 3.5zM5 10h14v1.8H5V10zm0 3.2h14V15H5v-1.8zm7 7.3l-3.5-4h7l-3.5 4z"/></svg>';
  const rowsHtml=mine.map((s,idx)=>{
   const gi=songs.indexOf(s),posInAll=ordered.indexOf(s);
-  return `<div class="pl-song-row"><span class="pl-num">${posInAll+1}</span><button class="open" data-a="open" data-i="${gi}">${att(s.title)||'Untitled'}<small>${att(s.artist)||'Unknown artist'}</small></button>${!q&&ordered.length>1?`<div class="pl-move"><button type="button" data-a="mvup" data-pos="${posInAll}" aria-label="Move up" title="Move up" ${posInAll===0?'disabled':''}>↑</button><button type="button" data-a="mvdn" data-pos="${posInAll}" aria-label="Move down" title="Move down" ${posInAll===ordered.length-1?'disabled':''}>↓</button></div>`:''}</div>`;
+  return `<div class="pl-song-row" data-sid="${att(s.id)}" data-pos="${posInAll}"><span class="pl-num">${posInAll+1}</span><button class="open" data-a="open" data-i="${gi}">${att(s.title)||'Untitled'}<small>${att(s.artist)||'Unknown artist'}</small></button>${!q&&ordered.length>1?`<button type="button" class="pl-drag" data-drag="${posInAll}" aria-label="Drag to reorder ${att(s.title)||'song'}" title="Hold and drag to reorder">${dragIcon}</button>`:''}</div>`;
  }).join('');
  return `<div class="pl-toolbar"><button data-a="lists">‹ Playlists</button><button type="button" class="pl-present" data-a="present">Slideshow</button><button data-a="picking">${picking?'Done':'Add songs'}</button><button class="printpl">Print</button><button data-a="drop">Delete</button></div><h3>${att(p.name)}</h3>`+
   (p.note?`<p class="auth-note" style="margin:2px 0 8px">${att(p.note)}</p>`:'')+
@@ -1331,14 +1336,6 @@ $('list').onclick=async e=>{
   return;
  }
  else if(a==='mvup'||a==='mvdn'){
-  if(!canSaveUserData()){openAuth('Sign in to reorder playlists.');return}
-  const pl=lists[open_];if(!pl)return;
-  const pos=+b.dataset.pos,delta=a==='mvup'?-1:1,target=pos+delta;
-  const ids=getPlaylistSongs(pl).map(x=>x.id);
-  if(target<0||target>=ids.length)return;
-  const tmp=ids[pos];ids[pos]=ids[target];ids[target]=tmp;
-  try{await window.aeCloud.reorderPlaylist(pl.id,ids);list()}
-  catch(err){toast(err?.message||'Could not reorder setlist')}
   return;
  }
  else if(a==='drop'){
@@ -1366,6 +1363,139 @@ $('list').onclick=async e=>{
  else{cur=+b.dataset.i;editing(false);page(true);if(a==='edit'&&isAdmin()&&!songs[cur]?.isStarter)editing(true);return}
  list();
 };
+async function plReorderSave(fromIdx,toIdx,keepFocus){
+ const pl=lists[open_];
+ if(!pl||fromIdx===toIdx)return;
+ if(!canSaveUserData()){openAuth('Sign in to reorder playlists.');return}
+ const ordered=getPlaylistSongs(pl);
+ if(fromIdx<0||fromIdx>=ordered.length||toIdx<0||toIdx>=ordered.length)return;
+ const prevIds=Array.isArray(pl.songIds)?[...pl.songIds]:[];
+ const ids=ordered.map(x=>x.id);
+ const [moved]=ids.splice(fromIdx,1);
+ ids.splice(toIdx,0,moved);
+ // Preserve any songIds not currently in the loaded songs array at the end
+ const seen=new Set(ids);
+ prevIds.forEach(id=>{if(!seen.has(id))ids.push(id)});
+ pl.songIds=ids;
+ list();
+ if(keepFocus){
+  const h=$('list').querySelector(`.pl-drag[data-drag="${toIdx}"]`);
+  if(h)h.focus();
+ }
+ try{await window.aeCloud.reorderPlaylist(pl.id,ids)}
+ catch(err){
+  pl.songIds=prevIds;
+  list();
+  toast(err?.message||'Could not reorder setlist');
+ }
+}
+// Drag-and-drop reordering via music-player-style handle (touch + mouse)
+(()=>{
+ const listEl=$('list');
+ let drag=null;
+ const getScroller=()=>{
+  const libEl=$('lib');
+  if(isDesk()&&libEl&&libEl.scrollHeight>libEl.clientHeight+4)return libEl;
+  return null;
+ };
+ const getScrollTop=sc=>sc?sc.scrollTop:(window.scrollY||document.documentElement.scrollTop||0);
+ const getBounds=sc=>{
+  if(sc){const r=sc.getBoundingClientRect();return {top:r.top,bottom:r.bottom}}
+  return {top:0,bottom:window.innerHeight};
+ };
+ const updateLayout=()=>{
+  if(!drag)return;
+  const scrollDelta=getScrollTop(drag.scroller)-drag.startScrollTop;
+  const dy=(drag.curY-drag.startY)+scrollDelta;
+  const dragRect=drag.rects[drag.from];
+  const dragH=dragRect.height;
+  const curCenter=dragRect.top+dragH/2+dy;
+  // Count how many other rows' resting centers are above the dragged row's center
+  let target=0;
+  for(let i=0;i<drag.rects.length;i++){
+   if(i===drag.from)continue;
+   const r=drag.rects[i];
+   if(r.top+r.height/2<curCenter)target++;
+  }
+  drag.target=target;
+  drag.rows[drag.from].style.transform=`translate3d(0,${dy}px,0) scale(1.015)`;
+  for(let i=0;i<drag.rows.length;i++){
+   if(i===drag.from)continue;
+   let shift=0;
+   if(drag.from<target&&i>drag.from&&i<=target)shift=-dragH;
+   else if(drag.from>target&&i>=target&&i<drag.from)shift=dragH;
+   drag.rows[i].style.transform=shift?`translate3d(0,${shift}px,0)`:'';
+  }
+ };
+ const autoScroll=()=>{
+  if(!drag)return;
+  const {top,bottom}=getBounds(drag.scroller);
+  const edge=72;
+  let speed=0;
+  if(drag.curY<top+edge)speed=-Math.ceil(((top+edge-drag.curY)/edge)*12);
+  else if(drag.curY>bottom-edge)speed=Math.ceil(((drag.curY-(bottom-edge))/edge)*12);
+  if(speed!==0){
+   if(drag.scroller)drag.scroller.scrollTop+=speed;
+   else window.scrollBy(0,speed);
+   updateLayout();
+  }
+  drag.raf=requestAnimationFrame(autoScroll);
+ };
+ const finish=(commit)=>{
+  if(!drag)return;
+  const {from,target,rows,handle,pointerId,raf}=drag;
+  drag=null;
+  if(raf)cancelAnimationFrame(raf);
+  try{handle.releasePointerCapture(pointerId)}catch(_){}
+  document.body.classList.remove('pl-reordering');
+  window.removeEventListener('pointermove',onMove);
+  window.removeEventListener('pointerup',onUp);
+  window.removeEventListener('pointercancel',onCancel);
+  rows.forEach(r=>{r.classList.remove('is-dragging');r.style.transform=''});
+  if(commit&&target!==from)plReorderSave(from,target,false);
+ };
+ const onMove=e=>{
+  if(!drag||e.pointerId!==drag.pointerId)return;
+  e.preventDefault();
+  drag.curY=e.clientY;
+  updateLayout();
+ };
+ const onUp=e=>{if(drag&&e.pointerId===drag.pointerId)finish(true)};
+ const onCancel=e=>{if(drag&&e.pointerId===drag.pointerId)finish(false)};
+ listEl.addEventListener('pointerdown',e=>{
+  const handle=e.target.closest('.pl-drag');
+  if(!handle)return;
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  if(!canSaveUserData()){openAuth('Sign in to reorder playlists.');return}
+  const rows=[...listEl.querySelectorAll('.pl-song-row')];
+  const row=handle.closest('.pl-song-row');
+  const from=rows.indexOf(row);
+  if(from<0||rows.length<2)return;
+  e.preventDefault();
+  try{handle.setPointerCapture(e.pointerId)}catch(_){}
+  if(navigator.vibrate)try{navigator.vibrate(12)}catch(_){}
+  const scroller=getScroller();
+  drag={
+   handle,rows,rects:rows.map(r=>r.getBoundingClientRect()),
+   from,target:from,pointerId:e.pointerId,
+   startY:e.clientY,curY:e.clientY,
+   scroller,startScrollTop:getScrollTop(scroller),raf:0
+  };
+  document.body.classList.add('pl-reordering');
+  row.classList.add('is-dragging');
+  window.addEventListener('pointermove',onMove,{passive:false});
+  window.addEventListener('pointerup',onUp);
+  window.addEventListener('pointercancel',onCancel);
+  drag.raf=requestAnimationFrame(autoScroll);
+ });
+ listEl.addEventListener('keydown',e=>{
+  const handle=e.target.closest('.pl-drag');
+  if(!handle)return;
+  const from=+handle.dataset.drag;
+  if(e.key==='ArrowUp'){e.preventDefault();plReorderSave(from,from-1,true)}
+  else if(e.key==='ArrowDown'){e.preventDefault();plReorderSave(from,from+1,true)}
+ });
+})();
 $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;open_=null;picking=making=false;for(const x of $('tabs').children)x.ariaPressed=String(x===b);list()};
 $('sort').onchange=list;
 $('q').oninput=list;
