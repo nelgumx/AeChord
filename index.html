@@ -237,7 +237,10 @@ dialog#reqListDlg[open]{display:flex;flex-direction:column}
 .req-card-title{font-weight:700;font-size:1rem;color:var(--ink);line-height:1.25}
 .req-card-artist{font-size:.86rem;color:var(--soft);margin-top:1px}
 .req-card-note{font-size:.85rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
-.req-card-meta{font-size:.76rem;color:var(--soft);display:flex;flex-wrap:wrap;gap:6px 12px}
+.req-card-meta{font-size:.78rem;color:var(--soft);display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.req-by{color:var(--ink);font-weight:600}
+.req-as{margin:-4px 0 12px;text-align:center;font-size:.82rem;color:var(--soft)}
+.req-as strong{color:var(--ink);font-weight:600}
 .req-status{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;flex:none;color:var(--soft)}
 .req-status.pending{color:var(--chord)}
 .req-status.added{color:#2F8A55}
@@ -858,6 +861,7 @@ Continue with Google
 <dialog id="reqdlg" aria-labelledby="reqH">
 <h2 id="reqH">Request a Song</h2>
 <p class="req-sub">Suggest a song you&rsquo;d like added to AChord. The admin will review your request and search for it.</p>
+<p class="req-as" id="reqAs" hidden></p>
 <form id="reqForm" novalidate>
  <label class="auth-field">Song Name<input id="reqTitle" type="text" maxlength="160" required placeholder="e.g. Way Maker"></label>
  <label class="auth-field">Artist<input id="reqArtist" type="text" maxlength="160" placeholder="e.g. Sinach"></label>
@@ -2989,10 +2993,25 @@ function buildReqMailto(title,artist,note){
 }
 function syncReqDialogAuth(){
  const verified=Boolean(cloudState.user&&cloudState.isVerified);
- const mail=$('reqMailto'),submit=$('reqSubmit'),signBtn=$('reqSignIn'),msg=$('reqMsg');
+ const mail=$('reqMailto'),submit=$('reqSubmit'),signBtn=$('reqSignIn'),msg=$('reqMsg'),reqAs=$('reqAs');
  if(!mail||!submit||!signBtn||!msg)return;
  submit.hidden=!verified;
  signBtn.hidden=verified;
+ if(reqAs){
+  if(cloudState.user){
+   const uEmail=String(cloudState.user.email||'');
+   const uName=String(cloudState.user.displayName||(uEmail.includes('@')?uEmail.split('@')[0]:'Player')).trim();
+   reqAs.innerHTML='';
+   reqAs.append('Requesting as ');
+   const strong=document.createElement('strong');
+   strong.textContent=uName;
+   reqAs.append(strong);
+   reqAs.hidden=false;
+  }else{
+   reqAs.hidden=true;
+   reqAs.textContent='';
+  }
+ }
  if(!verified){
   mail.href=buildReqMailto($('reqTitle').value,$('reqArtist').value,$('reqNote').value);
   mail.hidden=false;
@@ -3134,9 +3153,20 @@ function renderReqList(){
 
   const meta=document.createElement('div');
   meta.className='req-card-meta';
+  const fallbackName=r.requesterEmail&&r.requesterEmail.includes('@')?r.requesterEmail.split('@')[0]:'Unknown user';
+  const reqName=String(r.requesterName||fallbackName).trim()||'Unknown user';
   const who=document.createElement('span');
-  who.textContent=(r.requesterName?r.requesterName+' · ':'')+(r.requesterEmail||'');
+  who.append('Requested by ');
+  const nameEl=document.createElement('span');
+  nameEl.className='req-by';
+  nameEl.textContent=reqName;
+  who.append(nameEl);
   meta.append(who);
+  if(r.requesterEmail){
+   const emEl=document.createElement('span');
+   emEl.textContent=r.requesterEmail;
+   meta.append(emEl);
+  }
   const dt=formatReqDate(r.createdAt);
   if(dt){
    const dEl=document.createElement('span');

@@ -360,9 +360,9 @@ app.post('/api/request-song', express.json({ limit: '16kb' }), async (req, res) 
     const subjectParts = [stripHeaderCtl(title, 100)];
     if (artist) subjectParts.push(stripHeaderCtl(artist, 80));
     const subject = `AChord Song Request: ${subjectParts.join(' - ')}`.slice(0, 200);
-    const requesterLabel = authCheck.displayName
-      ? `${authCheck.displayName} (${authCheck.email})`
-      : authCheck.email;
+    const fallbackReqName = authCheck.email.includes('@') ? authCheck.email.split('@')[0] : 'Player';
+    const requesterName = stripHeaderCtl(authCheck.displayName || fallbackReqName, 100) || fallbackReqName;
+    const requesterLabel = `${requesterName} (${authCheck.email})`;
 
     const textLines = [
       'A new song request was submitted on AChord:',
@@ -380,7 +380,8 @@ app.post('/api/request-song', express.json({ limit: '16kb' }), async (req, res) 
       `<tr><td style="padding:10px 14px;font-weight:700;width:120px;border-bottom:1px solid #E4DED5">Song Name</td><td style="padding:10px 14px;border-bottom:1px solid #E4DED5">${escapeHtml(title)}</td></tr>`,
       `<tr><td style="padding:10px 14px;font-weight:700;border-bottom:1px solid #E4DED5">Artist</td><td style="padding:10px 14px;border-bottom:1px solid #E4DED5">${escapeHtml(artist || '(Not specified)')}</td></tr>`,
       note ? `<tr><td style="padding:10px 14px;font-weight:700;border-bottom:1px solid #E4DED5">Note</td><td style="padding:10px 14px;border-bottom:1px solid #E4DED5">${escapeHtml(note).replace(/\n/g, '<br>')}</td></tr>` : '',
-      `<tr><td style="padding:10px 14px;font-weight:700">Requested by</td><td style="padding:10px 14px">${escapeHtml(requesterLabel)}</td></tr>`,
+      `<tr><td style="padding:10px 14px;font-weight:700;border-bottom:1px solid #E4DED5">Requested by</td><td style="padding:10px 14px;border-bottom:1px solid #E4DED5"><strong>${escapeHtml(requesterName)}</strong></td></tr>`,
+      `<tr><td style="padding:10px 14px;font-weight:700">Email</td><td style="padding:10px 14px">${escapeHtml(authCheck.email)}</td></tr>`,
       '</table>',
       '<p style="margin:14px 0 0;font-size:13px;color:#6F6A63">Saved in AChord under Logo menu → Song requests.</p>',
       '</div>'
