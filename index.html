@@ -248,6 +248,47 @@ dialog#reqListDlg[open]{display:flex;flex-direction:column}
 .req-card-actions .req-del{margin-left:auto;color:#B43C2E;border-color:transparent;background:none;padding:5px 8px}
 .req-card-actions .req-del:hover{background:#B43C2E14}
 .req-card-actions .req-del.arm{background:#B43C2E;color:#fff}
+#songBottom{margin:28px 0 18px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:18px;font-family:'Poppins',sans-serif;max-width:760px}
+#songBottom[hidden]{display:none!important}
+.song-disclaimer{margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bar);font-size:.82rem;line-height:1.5;color:var(--soft)}
+.song-disclaimer strong{color:var(--ink);font-weight:600}
+.song-disclaimer a{color:var(--chord);font-weight:600;text-decoration:none}
+.song-disclaimer a:hover{text-decoration:underline}
+.cmt-sec{display:flex;flex-direction:column;gap:12px}
+.cmt-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cmt-head h3{margin:0;font-size:1rem;font-weight:700;color:var(--ink)}
+.cmt-avg{font-size:.84rem;color:var(--soft);display:inline-flex;align-items:center;gap:5px}
+.cmt-avg .star-ic{width:15px;height:15px;fill:#FD9E01;stroke:#C97A00;stroke-width:.8}
+.cmt-form{background:var(--bar);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.cmt-stars{display:flex;align-items:center;gap:4px}
+.cmt-star{border:0!important;background:none!important;padding:3px!important;min-width:auto!important;cursor:pointer;line-height:0;border-radius:6px}
+.cmt-star svg{width:24px;height:24px;fill:none;stroke:var(--soft);stroke-width:1.7;transition:transform .1s ease,fill .12s ease,stroke .12s ease}
+.cmt-star.on svg{fill:#FD9E01;stroke:#C97A00}
+.cmt-star:hover svg,.cmt-star:focus-visible svg{transform:scale(1.1)}
+.cmt-rate-lbl{margin-left:8px;font-size:.82rem;color:var(--soft)}
+#cmtInput{width:100%;min-height:68px;resize:vertical;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:9px 11px;font-family:inherit;font-size:.9rem;line-height:1.4;box-sizing:border-box}
+#cmtInput:focus{outline:none;border-color:var(--chord)}
+.cmt-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#cmtPost{background:var(--chord);border-color:var(--chord);color:#17130F;font-weight:700;padding:7px 16px}
+:root[data-accent] #cmtPost{color:#fff}
+#cmtPost:disabled{opacity:.55;cursor:default}
+.cmt-msg{font-size:.82rem;min-height:1.1em;color:var(--soft)}
+.cmt-msg.err{color:#B43C2E}
+.cmt-msg.ok{color:#2F8A55}
+.cmt-signin{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--bar);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:.86rem;color:var(--soft)}
+.cmt-list{display:flex;flex-direction:column;gap:8px}
+.cmt-empty{margin:4px 0;font-size:.86rem;color:var(--soft)}
+.cmt-card{background:var(--bar);border:1px solid var(--line);border-radius:12px;padding:11px 13px;display:flex;flex-direction:column;gap:5px}
+.cmt-card-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cmt-author{font-weight:700;font-size:.88rem;color:var(--ink)}
+.cmt-card-stars{display:inline-flex;align-items:center;gap:1px}
+.cmt-card-stars svg{width:13px;height:13px;fill:none;stroke:var(--line);stroke-width:1.4}
+.cmt-card-stars svg.on{fill:#FD9E01;stroke:#C97A00}
+.cmt-date{font-size:.75rem;color:var(--soft);margin-left:auto}
+.cmt-text{margin:0;font-size:.88rem;line-height:1.45;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.cmt-del{align-self:flex-end;border:0!important;background:none!important;color:#B43C2E;font-size:.76rem;padding:2px 6px!important;min-width:auto!important;border-radius:6px;cursor:pointer}
+.cmt-del:hover{background:#B43C2E14!important}
+.cmt-del.arm{background:#B43C2E!important;color:#fff!important}
 #libpin .top{gap:8px;padding:2px 0}
 #libpin .top #filt{padding:6px 8px;border-radius:999px;cursor:pointer}
 /* Desktop-only elements hidden on mobile */
@@ -404,7 +445,7 @@ dialog#metrodlg{width:min(340px,92vw);padding:22px}
 @media print{
  @page{margin:14mm}
  html,body{background:#fff!important;color:#111!important;height:auto!important;overflow:visible!important;display:block!important;padding:0!important;margin:0!important}
- #lib,#sideResizer,main,footer,dialog,#toast{display:none!important}
+ #lib,#sideResizer,main,footer,dialog,#toast,#songBottom{display:none!important}
  #printSheet{display:block!important;background:#fff;color:#111;font-family:'Poppins',sans-serif}
  .ps-song{break-after:page;page-break-after:always}
  .ps-song:last-child{break-after:auto;page-break-after:auto}
@@ -572,6 +613,35 @@ dialog#slidedlg.is-clear .sl-canvas,dialog#slidedlg.is-black .sl-canvas{opacity:
 <div class="row"><button id="fit" aria-pressed="false">Autofit</button><button id="small">Text −</button><button id="big">Text +</button><button id="edit" class="icon-btn" aria-pressed="false" aria-label="Edit song" title="Edit song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button id="share" class="icon-btn" aria-label="Copy song" title="Copy song"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
 <pre id="view"></pre>
 <textarea id="src" hidden aria-label="Song text. Put chords on their own line above the words." spellcheck="false"></textarea>
+<section id="songBottom" aria-label="Song disclaimer, ratings, and comments">
+ <p class="song-disclaimer"><strong>Disclaimer:</strong> Chords arranged by ear and research, admin-approved, and may differ from the original. All rights belong to the song&rsquo;s owners. Corrections or removal: <a href="mailto:hertznel@gmail.com">hertznel@gmail.com</a></p>
+ <div class="cmt-sec">
+  <div class="cmt-head">
+   <h3>Ratings &amp; Comments</h3>
+   <span class="cmt-avg" id="cmtAvg"></span>
+  </div>
+  <div class="cmt-signin" id="cmtSignInBar" hidden>
+   <span id="cmtSignInTxt">Sign in to rate this song or leave a comment.</span>
+   <button type="button" id="cmtSignInBtn">Sign in</button>
+  </div>
+  <form class="cmt-form" id="cmtForm" hidden novalidate>
+   <div class="cmt-stars" id="cmtStars" role="group" aria-label="Rate this song from 1 to 5 stars">
+    <button type="button" class="cmt-star" data-star="1" aria-label="1 star" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.85 5.77 6.37.93-4.61 4.49 1.09 6.35L12 17.34l-5.7 3 1.09-6.35-4.61-4.49 6.37-.93z"/></svg></button>
+    <button type="button" class="cmt-star" data-star="2" aria-label="2 stars" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.85 5.77 6.37.93-4.61 4.49 1.09 6.35L12 17.34l-5.7 3 1.09-6.35-4.61-4.49 6.37-.93z"/></svg></button>
+    <button type="button" class="cmt-star" data-star="3" aria-label="3 stars" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.85 5.77 6.37.93-4.61 4.49 1.09 6.35L12 17.34l-5.7 3 1.09-6.35-4.61-4.49 6.37-.93z"/></svg></button>
+    <button type="button" class="cmt-star" data-star="4" aria-label="4 stars" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.85 5.77 6.37.93-4.61 4.49 1.09 6.35L12 17.34l-5.7 3 1.09-6.35-4.61-4.49 6.37-.93z"/></svg></button>
+    <button type="button" class="cmt-star" data-star="5" aria-label="5 stars" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.85 5.77 6.37.93-4.61 4.49 1.09 6.35L12 17.34l-5.7 3 1.09-6.35-4.61-4.49 6.37-.93z"/></svg></button>
+    <span class="cmt-rate-lbl" id="cmtRateLbl">Tap to rate</span>
+   </div>
+   <textarea id="cmtInput" maxlength="500" placeholder="Add a comment, tip, or feedback about these chords..."></textarea>
+   <div class="cmt-foot">
+    <span class="cmt-msg" id="cmtMsg" role="status"></span>
+    <button type="submit" id="cmtPost">Post</button>
+   </div>
+  </form>
+  <div class="cmt-list" id="cmtList"></div>
+ </div>
+</section>
 </main>
 <footer hidden>
 <div class="row foot-scroll"><button id="play">Scroll</button><input id="speed" type="range" min="5" max="60" value="18" aria-label="Scroll speed" style="flex:1"></div>
@@ -1351,6 +1421,7 @@ function load(){
   el.classList.toggle('active',Boolean(btn&&+btn.dataset.i===cur));
  });
  render();
+ if(typeof loadCurrentSongComments==='function'&&cmtReady)loadCurrentSongComments();
 }
 const toggle=b=>b.ariaPressed=String(b.ariaPressed!=='true');
 const ICON_EDIT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
@@ -1368,6 +1439,7 @@ function editing(on){
  eb.ariaLabel=on?'Done editing':'Edit song';
  eb.title=on?'Done editing':'Edit song';
  $('src').hidden=!on;$('view').hidden=on;
+ const sb=$('songBottom');if(sb)sb.hidden=on;
  syncHeaderEditable(on);
  if(on){ // bake the transpose into the text before editing
   if(semis){songs[cur].text=songs[cur].text.split('\n').map(l=>isChord(l)?l.replace(/\S+/g,shift):l).join('\n');semis=0;queueSongSave(songs[cur])}
@@ -2717,7 +2789,7 @@ const rail=document.createElement('aside');rail.id='rail';rail.setAttribute('ari
 const railHead=document.createElement('div');railHead.id='railHead';
 railHead.innerHTML='<span>Chord shapes</span><small id="railInstr">Guitar</small>';
 rail.append(railHead);
-sheetPane.append($('view'),$('src'));
+sheetPane.append($('view'),$('src'),$('songBottom'));
 stage.append(sheetPane,rail);
 pin.after(stage);
 function syncLayoutMode(){
@@ -3788,6 +3860,212 @@ function renderNotice(){
  }
 }
 
+// End-of-song ratings (1-5 stars) & comments (excluded from print/PDF/copy)
+const CMT_STAR_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.85 5.77 6.37.93-4.61 4.49 1.09 6.35L12 17.34l-5.7 3 1.09-6.35-4.61-4.49 6.37-.93z"/></svg>';
+var cmtSongId='',cmtItems=[],cmtRating=0,cmtLoadToken=0,cmtBusy=false,cmtReady=false;
+function setCmtStars(n){
+ cmtRating=Math.max(0,Math.min(5,Number(n)||0));
+ document.querySelectorAll('#cmtStars .cmt-star').forEach(btn=>{
+  const v=Number(btn.dataset.star||0);
+  btn.classList.toggle('on',v<=cmtRating);
+  btn.setAttribute('aria-pressed',String(v===cmtRating));
+ });
+ const lbl=$('cmtRateLbl');
+ if(lbl)lbl.textContent=cmtRating?`${cmtRating} / 5 star${cmtRating===1?'':'s'}`:'Tap to rate';
+}
+function formatCmtDate(ts){
+ try{
+  if(!ts)return '';
+  const d=typeof ts.toDate==='function'?ts.toDate():new Date(ts);
+  if(Number.isNaN(d.getTime()))return '';
+  return d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+ }catch{return ''}
+}
+function syncCmtAuth(){
+ const s=songs[cur];
+ const bar=$('cmtSignInBar'),txt=$('cmtSignInTxt'),btn=$('cmtSignInBtn'),form=$('cmtForm');
+ if(!bar||!form)return;
+ if(!s||s.isStarter||!s.id){
+  bar.hidden=false;form.hidden=true;
+  if(txt)txt.textContent='Publish starter songs to enable ratings and comments.';
+  if(btn)btn.hidden=true;
+  return;
+ }
+ const verified=Boolean(cloudState.user&&cloudState.isVerified);
+ bar.hidden=verified;
+ form.hidden=!verified;
+ if(!verified&&txt&&btn){
+  btn.hidden=false;
+  txt.textContent=cloudState.user
+   ?'Verify your email to rate or comment on this song.'
+   :'Sign in to rate this song or leave a comment.';
+  btn.textContent=cloudState.user?'Verify':'Sign in';
+ }
+}
+function renderSongComments(){
+ const avgEl=$('cmtAvg'),listEl=$('cmtList'),postBtn=$('cmtPost');
+ if(!avgEl||!listEl)return;
+ const rated=cmtItems.filter(c=>c.rating>=1&&c.rating<=5);
+ if(rated.length){
+  const avg=(rated.reduce((sum,c)=>sum+c.rating,0)/rated.length).toFixed(1);
+  avgEl.innerHTML=`<svg class="star-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.85 5.77 6.37.93-4.61 4.49 1.09 6.35L12 17.34l-5.7 3 1.09-6.35-4.61-4.49 6.37-.93z"/></svg> ${avg} · ${rated.length} rating${rated.length===1?'':'s'}`;
+ }else{
+  avgEl.textContent='No ratings yet';
+ }
+ const myUid=cloudState.user?.uid||'';
+ const mine=myUid?cmtItems.find(c=>c.authorId===myUid):null;
+ if(postBtn)postBtn.textContent=mine?'Update':'Post';
+
+ listEl.innerHTML='';
+ if(!cmtItems.length){
+  const empty=document.createElement('p');
+  empty.className='cmt-empty';
+  empty.textContent='No comments yet. Be the first to rate or share feedback.';
+  listEl.append(empty);
+  return;
+ }
+ for(const c of cmtItems){
+  const card=document.createElement('div');
+  card.className='cmt-card';
+  const top=document.createElement('div');
+  top.className='cmt-card-top';
+  const auth=document.createElement('span');
+  auth.className='cmt-author';
+  auth.textContent=c.authorName||'Player';
+  top.append(auth);
+  if(c.rating>=1){
+   const sr=document.createElement('span');
+   sr.className='cmt-card-stars';
+   sr.setAttribute('aria-label',`${c.rating} out of 5 stars`);
+   let starsHtml='';
+   for(let i=1;i<=5;i++)starsHtml+=CMT_STAR_SVG.replace('<svg ',`<svg class="${i<=c.rating?'on':''}" `);
+   sr.innerHTML=starsHtml;
+   top.append(sr);
+  }
+  const dt=formatCmtDate(c.updatedAt);
+  if(dt){
+   const dEl=document.createElement('span');
+   dEl.className='cmt-date';
+   dEl.textContent=dt;
+   top.append(dEl);
+  }
+  card.append(top);
+  if(c.text){
+   const p=document.createElement('p');
+   p.className='cmt-text';
+   p.textContent=c.text;
+   card.append(p);
+  }
+  if(cloudState.user&&cloudState.isVerified&&(c.authorId===myUid||isAdmin())){
+   const del=document.createElement('button');
+   del.type='button';
+   del.className='cmt-del';
+   del.textContent='Delete';
+   let armed=false,armTimer=null;
+   del.onclick=async()=>{
+    if(!armed){
+     armed=true;del.classList.add('arm');del.textContent='Confirm?';
+     armTimer=setTimeout(()=>{armed=false;del.classList.remove('arm');del.textContent='Delete'},3500);
+     return;
+    }
+    clearTimeout(armTimer);del.disabled=true;
+    try{
+     const updated=await window.aeCloud.deleteSongComment(c.songId,c.id);
+     cmtItems=updated||[];
+     if(c.authorId===myUid){$('cmtInput').value='';setCmtStars(0)}
+     renderSongComments();
+     toast('Comment deleted');
+    }catch(err){
+     console.error(err);del.disabled=false;toast('Could not delete comment');
+    }
+   };
+   card.append(del);
+  }
+  listEl.append(card);
+ }
+}
+async function loadCurrentSongComments(){
+ if(!cmtReady)return;
+ const s=songs[cur];
+ syncCmtAuth();
+ const msg=$('cmtMsg');
+ if(msg){msg.textContent='';msg.className='cmt-msg'}
+ if(!s||s.isStarter||!s.id||!window.aeCloud?.loadSongComments){
+  cmtSongId='';cmtItems=[];
+  $('cmtInput').value='';setCmtStars(0);
+  renderSongComments();
+  return;
+ }
+ const sid=s.id;
+ const tok=++cmtLoadToken;
+ cmtSongId=sid;
+ cmtItems=[];
+ $('cmtInput').value='';
+ setCmtStars(0);
+ $('cmtList').innerHTML='<p class="cmt-empty">Loading comments...</p>';
+ $('cmtAvg').textContent='';
+ try{
+  const items=await window.aeCloud.loadSongComments(sid);
+  if(tok!==cmtLoadToken)return;
+  cmtItems=items||[];
+  const mine=cloudState.user?.uid?cmtItems.find(c=>c.authorId===cloudState.user.uid):null;
+  if(mine){
+   setCmtStars(mine.rating||0);
+   $('cmtInput').value=mine.text||'';
+  }
+  renderSongComments();
+ }catch(err){
+  if(tok!==cmtLoadToken)return;
+  console.warn('Could not load comments:',err);
+  cmtItems=[];
+  renderSongComments();
+ }
+}
+document.querySelectorAll('#cmtStars .cmt-star').forEach(btn=>{
+ btn.onclick=()=>{
+  const v=Number(btn.dataset.star||0);
+  setCmtStars(cmtRating===v?0:v);
+ };
+});
+$('cmtSignInBtn').onclick=()=>{
+ if(cloudState.user)openAccount();
+ else openAuth('Sign in to rate songs and leave comments.');
+};
+$('cmtForm').onsubmit=async e=>{
+ e.preventDefault();
+ if(cmtBusy)return;
+ const s=songs[cur];
+ const msg=$('cmtMsg'),postBtn=$('cmtPost');
+ msg.className='cmt-msg';msg.textContent='';
+ if(!s||s.isStarter||!s.id)return;
+ if(!cloudState.user||!cloudState.isVerified){syncCmtAuth();return}
+ const text=$('cmtInput').value.trim();
+ if(cmtRating<1&&!text){
+  msg.className='cmt-msg err';
+  msg.textContent='Choose a star rating or write a comment first.';
+  return;
+ }
+ cmtBusy=true;postBtn.disabled=true;
+ const prevLbl=postBtn.textContent;
+ postBtn.textContent='Saving...';
+ try{
+  const updated=await window.aeCloud.saveSongComment(s.id,{rating:cmtRating,text});
+  cmtItems=updated||[];
+  renderSongComments();
+  msg.className='cmt-msg ok';
+  msg.textContent='Saved! Thank you for your feedback.';
+ }catch(err){
+  console.error(err);
+  msg.className='cmt-msg err';
+  msg.textContent='Could not save your comment right now.';
+  postBtn.textContent=prevLbl;
+ }finally{
+  cmtBusy=false;postBtn.disabled=false;
+ }
+};
+cmtReady=true;
+if(!mainEl.hidden)loadCurrentSongComments();
+
 function syncFromCloud(next){
  const prevSong=songs[cur],prevId=prevSong?.id,prevTitle=prevSong?.title,prevText=prevSong?.text,prevArtist=prevSong?.artist;
  const prevSemis=semis;
@@ -3811,6 +4089,7 @@ function syncFromCloud(next){
  renderNotice();
  if($('reqdlg')?.open)syncReqDialogAuth();
  if($('reqListDlg')?.open)renderReqList();
+ syncCmtAuth();
  list();
  if(!mainEl.hidden){
   const curSong=songs[cur];
@@ -3822,6 +4101,8 @@ function syncFromCloud(next){
    syncHeaderEditable(!$('src').hidden&&isAdmin()&&!curSong?.isStarter);
    $('edit').hidden=!isAdmin()||!!curSong?.isStarter;
    delSongBtn.hidden=!isAdmin()||!!curSong?.isStarter;
+   if(curSong&&!curSong.isStarter&&curSong.id&&curSong.id!==cmtSongId)loadCurrentSongComments();
+   else renderSongComments();
   }
  }
 }
@@ -3830,7 +4111,7 @@ const waitCloud=setInterval(()=>{
  if(window.aeCloud){clearInterval(waitCloud);window.aeCloud.subscribe(syncFromCloud)}
 },50);
 </script>
-<script type="module" src="app-firebase.js?v=7"></script>
+<script type="module" src="app-firebase.js?v=8"></script>
 <script>
 if('serviceWorker' in navigator){
  const hadCtrl=!!navigator.serviceWorker.controller;

@@ -108,6 +108,19 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidSongComment(data, songId, commentId) {
+      return data.keys().hasAll(['songId', 'authorId', 'authorName', 'rating', 'text', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['songId', 'authorId', 'authorName', 'rating', 'text', 'createdAt', 'updatedAt'])
+        && data.songId is string && data.songId == songId && isValidId(data.songId)
+        && data.authorId is string && data.authorId == commentId && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && data.rating is int && data.rating >= 0 && data.rating <= 5
+        && data.text is string && data.text.size() <= 500
+        && (data.rating >= 1 || data.text.size() >= 1)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // ---------------------------------------------------------
     // /songs/{songId} — Public read-only catalog; admin writes only
     // ---------------------------------------------------------
@@ -133,6 +146,38 @@ service cloud.firestore {
         && isAdmin();
 
       allow delete: if isVerifiedUser() && isValidId(songId) && isAdmin();
+
+      // /songs/{songId}/comments/{commentId} — Public ratings & comments (1 doc per user, no email PII)
+      match /comments/{commentId} {
+        allow get: if isValidId(songId) && isValidId(commentId);
+        allow list: if true;
+
+        allow create: if isVerifiedUser()
+          && isValidId(songId)
+          && isValidId(commentId)
+          && commentId == request.auth.uid
+          && isValidSongComment(incoming(), songId, commentId)
+          && incoming().authorId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/songs/$(songId));
+
+        allow update: if isValidSongComment(incoming(), songId, commentId)
+          && isVerifiedUser()
+          && isValidId(songId)
+          && isValidId(commentId)
+          && commentId == request.auth.uid
+          && incoming().songId == existing().songId
+          && incoming().authorId == existing().authorId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['authorName', 'rating', 'text', 'updatedAt']);
+
+        allow delete: if isVerifiedUser()
+          && isValidId(songId)
+          && isValidId(commentId)
+          && (commentId == request.auth.uid || isAdmin());
+      }
     }
 
     // ---------------------------------------------------------

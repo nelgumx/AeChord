@@ -204,12 +204,61 @@
         }
       },
       "required": ["title", "artist", "note", "requestedBy", "requesterName", "requesterEmail", "status", "createdAt", "updatedAt"]
+    },
+    "SongComment": {
+      "title": "SongComment",
+      "description": "A public comment and optional 1-5 star rating on a song (one document per verified user, document ID equals author UID). Contains no email or PII.",
+      "type": "object",
+      "properties": {
+        "songId": {
+          "type": "string",
+          "description": "ID of the parent song document in /songs.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the comment author (matches document ID).",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Public display name of the author (no email PII).",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Star rating from 1 to 5, or 0 for comment-only."
+        },
+        "text": {
+          "type": "string",
+          "description": "Optional comment text (max 500 chars).",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the comment was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the comment was last updated."
+        }
+      },
+      "required": ["songId", "authorId", "authorName", "rating", "text", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
     "/songs/{songId}": {
       "schema": { "$ref": "Song" },
       "description": "Publicly readable song catalog; create/update/delete restricted to verified admins."
+    },
+    "/songs/{songId}/comments/{commentId}": {
+      "schema": { "$ref": "SongComment" },
+      "description": "Publicly readable song ratings (1-5 stars) and comments; one editable record per verified user, deletable by author or admin."
     },
     "/users/{userId}": {
       "schema": { "$ref": "UserProfile" },

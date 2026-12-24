@@ -41,7 +41,9 @@ const LIMITS = {
   PLAYLIST_NAME: 100,
   PLAYLIST_NOTE: 300,
   PLAYLIST_SONGS: 100,
-  REQ_NOTE: 300
+  REQ_NOTE: 300,
+  COMMENT_NAME: 80,
+  COMMENT_TEXT: 500
 };
 
 export const OperationType = Object.freeze({
@@ -817,6 +819,89 @@ const aeCloud = {
       await deleteDoc(doc(db, 'songRequests', rid));
       state.songRequests = state.songRequests.filter((r) => r.id !== rid);
       emit();
+    } catch (error) {
+      handleFirestoreError(error, OperationType.DELETE, path);
+    }
+  },
+
+  // --- Song Comments & Ratings (1 doc per verified user, no email PII) ---
+  async loadSongComments(songId) {
+    const sid = safeId(songId, 'song');
+    const path = `songs/${sid}/comments`;
+    try {
+      const q = query(collection(db, path), orderBy('updatedAt', 'desc'), limit(50));
+      const snap = await getDocs(q);
+      return snap.docs.map((d) => {
+        const data = d.data();
+        const rawRating = Number(data.rating);
+        const rating = Number.isInteger(rawRating) && rawRating >= 0 && rawRating <= 5 ? rawRating : 0;
+        return {
+          id: d.id,
+          songId: String(data.songId || sid),
+          authorId: String(data.authorId || d.id),
+          authorName: String(data.authorName || 'Player'),
+          rating,
+          text: String(data.text || ''),
+          updatedAt: data.updatedAt || data.createdAt || null
+        };
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.LIST, path);
+    }
+  },
+
+  async saveSongComment(songId, { rating = 0, text = '' }) {
+    if (!state.user || !state.isVerified) {
+      throw new Error('Sign in with a verified email to rate or comment.');
+    }
+    const sid = safeId(songId, 'song');
+    const uid = state.user.uid;
+    const cleanRating = Number.isInteger(Number(rating)) ? Math.max(0, Math.min(5, Number(rating))) : 0;
+    const cleanText = clampStr(String(text || '').trim(), LIMITS.COMMENT_TEXT);
+    if (cleanRating < 1 && !cleanText) {
+      throw new Error('Please choose a star rating or write a comment.');
+    }
+    const rawEmail = String(state.user.email || '');
+    const fallbackName = rawEmail.includes('@') ? rawEmail.split('@')[0] : 'Player';
+    const authorName = clampStr(String(state.user.displayName || fallbackName).trim() || 'Player', LIMITS.COMMENT_NAME);
+    const path = `songs/${sid}/comments/${uid}`;
+    const ref = doc(db, 'songs', sid, 'comments', uid);
+    try {
+      const existing = await getDoc(ref);
+      if (existing.exists()) {
+        await updateDoc(ref, {
+          authorName,
+          rating: cleanRating,
+          text: cleanText,
+          updatedAt: serverTimestamp()
+        });
+      } else {
+        await setDoc(ref, {
+          songId: sid,
+          authorId: uid,
+          authorName,
+          rating: cleanRating,
+          text: cleanText,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+      }
+      return await aeCloud.loadSongComments(sid);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, path);
+    }
+  },
+
+  async deleteSongComment(songId, commentId) {
+    if (!state.user || !state.isVerified) {
+      throw new Error('Sign in with a verified email to delete a comment.');
+    }
+    const sid = safeId(songId, 'song');
+    const cid = safeId(commentId || state.user.uid, 'cmt');
+    const path = `songs/${sid}/comments/${cid}`;
+    try {
+      await deleteDoc(doc(db, 'songs', sid, 'comments', cid));
+      return await aeCloud.loadSongComments(sid);
     } catch (error) {
       handleFirestoreError(error, OperationType.DELETE, path);
     }
