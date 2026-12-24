@@ -204,7 +204,11 @@ dialog#scandlg{width:min(660px,94vw);padding:22px;text-align:left}
 #scanThumbs{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 4px}
 .scan-thumb{position:relative;width:72px;height:90px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
 .scan-thumb img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.scan-thumb .scan-tag{position:absolute;left:3px;bottom:3px;padding:1px 5px;border-radius:6px;background:#17130Fd9;color:#fff;font-size:.62rem;font-weight:700;letter-spacing:.02em;line-height:1.3;pointer-events:none}
 .scan-thumb button{position:absolute;top:3px;right:3px;width:22px;height:22px;padding:0;border-radius:999px;border:0;background:#17130Fcc;color:#fff;font-size:.85rem;line-height:1;display:flex;align-items:center;justify-content:center}
+.scan-prog{height:4px;border-radius:999px;background:var(--line);overflow:hidden;margin:10px 0 0}
+.scan-prog[hidden]{display:none!important}
+.scan-prog-bar{height:100%;width:0;background:var(--chord);border-radius:999px;transition:width .25s ease}
 #scanText{height:min(48vh,400px);margin-top:4px;font-size:14px;line-height:1.35}
 #scanGo,#scanSave{background:var(--chord);border-color:var(--chord);color:#17130F;font-weight:700}
 :root[data-accent] #scanGo,:root[data-accent] #scanSave{color:#fff}
@@ -758,10 +762,11 @@ Continue with Google
  <label class="scan-drop" id="scanDrop" for="scanFiles">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>
   <strong>Choose photo(s)</strong>
-  <span>JPEG, PNG, or WebP · Up to 6 images (tall scrolling screenshots supported)</span>
+  <span>JPEG, PNG, or WebP · Up to 6 images (full long scrolling screenshots auto-sliced cleanly)</span>
  </label>
  <input id="scanFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
  <div id="scanThumbs"></div>
+ <div class="scan-prog" id="scanProg" hidden><div class="scan-prog-bar" id="scanProgBar"></div></div>
  <div class="scan-msg info" id="scanMsg" role="status"></div>
  <div class="row" style="margin-top:14px">
   <button type="button" id="scanGo" disabled>Read song</button>
@@ -3147,14 +3152,54 @@ $('reqListRefresh').onclick=async()=>{
 $('reqListClose').onclick=()=>$('reqListDlg').close();
 $('reqListDlg').onclick=e=>{if(e.target===$('reqListDlg'))$('reqListDlg').close()};
 
-// Scan song from photo dialog logic
-let scanSelected=[]; // [{file, url}]
+// Scan song from photo dialog logic (optimized for long scrolling screenshots)
+let scanSelected=[]; // [{file, url, w, h, estStrips}]
 let scanBusy=false;
 const SCAN_MAX=6;
+const SCAN_MAX_STRIPS=20;
+const SCAN_BATCH_SIZE=2;
+const SCAN_SLICE_H=1550;
+const SCAN_TARGET_W=1080;
+const SCAN_OVERLAP=140;
 const SCAN_ALLOWED=['image/jpeg','image/png','image/webp'];
+function setScanProg(pct){
+ const wrap=$('scanProg'),bar=$('scanProgBar');
+ if(!wrap||!bar)return;
+ if(pct===null){wrap.hidden=true;bar.style.width='0%';return}
+ wrap.hidden=false;
+ bar.style.width=Math.max(4,Math.min(100,Math.round(pct)))+'%';
+}
+function estimateStrips(w,h){
+ if(!w||!h)return 1;
+ const tw=Math.min(SCAN_TARGET_W,w);
+ const sh=Math.round(h*(tw/w));
+ if(sh<=SCAN_SLICE_H*1.2&&sh/tw<=2.3)return 1;
+ return Math.min(SCAN_MAX_STRIPS,Math.max(2,Math.ceil(sh/(SCAN_SLICE_H-60))));
+}
+function updateScanHint(skipped=0){
+ const msg=$('scanMsg');
+ if(!msg||scanBusy)return;
+ if(skipped){
+  msg.className='scan-msg';
+  msg.textContent='Skipped unsupported file(s). Use JPEG, PNG, or WebP images.';
+  return;
+ }
+ const totalEst=scanSelected.reduce((n,i)=>n+(i.estStrips||1),0);
+ const hasLong=scanSelected.some(i=>(i.estStrips||1)>1);
+ msg.className='scan-msg info';
+ if(hasLong){
+  const batches=Math.ceil(Math.min(totalEst,SCAN_MAX_STRIPS)/SCAN_BATCH_SIZE);
+  msg.textContent=`Long screenshot detected — will scan cleanly in ${batches} part${batches===1?'':'s'} so no verses are cut off.`;
+ }else if(scanSelected.length>=SCAN_MAX){
+  msg.textContent='Maximum of 6 photos selected.';
+ }else{
+  msg.textContent='';
+ }
+}
 function clearScanThumbs(){
  for(const item of scanSelected){try{URL.revokeObjectURL(item.url)}catch(e){}}
  scanSelected=[];
+ setScanProg(null);
  renderScanThumbs();
 }
 function renderScanThumbs(){
@@ -3163,8 +3208,12 @@ function renderScanThumbs(){
  scanSelected.forEach((item,idx)=>{
   const box=document.createElement('div');box.className='scan-thumb';
   const img=document.createElement('img');img.src=item.url;img.alt='Selected chord sheet '+(idx+1);
+  if((item.estStrips||1)>1){
+   const tag=document.createElement('span');tag.className='scan-tag';tag.textContent='Long';
+   box.append(tag);
+  }
   const rm=document.createElement('button');rm.type='button';rm.textContent='×';rm.ariaLabel='Remove photo '+(idx+1);
-  rm.onclick=()=>{try{URL.revokeObjectURL(item.url)}catch(e){}scanSelected.splice(idx,1);renderScanThumbs()};
+  rm.onclick=()=>{if(scanBusy)return;try{URL.revokeObjectURL(item.url)}catch(e){}scanSelected.splice(idx,1);renderScanThumbs();updateScanHint()};
   box.append(img,rm);
   wrap.append(box);
  });
@@ -3173,16 +3222,27 @@ function renderScanThumbs(){
 function addScanFiles(fileList){
  const incoming=[...fileList||[]];
  let skipped=0;
+ const added=[];
  for(const f of incoming){
   if(!SCAN_ALLOWED.includes(f.type)){skipped++;continue}
   if(scanSelected.length>=SCAN_MAX)break;
-  scanSelected.push({file:f,url:URL.createObjectURL(f)});
+  const item={file:f,url:URL.createObjectURL(f),w:0,h:0,estStrips:1};
+  scanSelected.push(item);
+  added.push(item);
  }
- if(skipped)$('scanMsg').textContent='Skipped unsupported file(s). Use JPEG, PNG, or WebP images.';
- else if(scanSelected.length>=SCAN_MAX&&incoming.length)$('scanMsg').textContent='Up to 6 photos can be scanned at once.';
- else $('scanMsg').textContent='';
- $('scanMsg').className='scan-msg '+(skipped?'':'info');
+ updateScanHint(skipped);
  renderScanThumbs();
+ // Inspect image dimensions asynchronously to flag long scrolling screenshots
+ added.forEach(item=>{
+  loadImageFromFile(item.file).then(img=>{
+   if(!scanSelected.includes(item))return;
+   item.w=img.naturalWidth||img.width||0;
+   item.h=img.naturalHeight||img.height||0;
+   item.estStrips=estimateStrips(item.w,item.h);
+   renderScanThumbs();
+   updateScanHint(skipped);
+  }).catch(()=>{});
+ });
 }
 function showScanStep(review){
  $('scanPickStep').hidden=review;
@@ -3190,10 +3250,12 @@ function showScanStep(review){
 }
 function openScanDialog(){
  if(!isAdmin()){openAuth('Sign in with an admin account to scan songs from photos.');return}
+ setScanProg(null);
  $('scanMsg').textContent='';$('scanMsg').className='scan-msg info';
  $('scanReviewMsg').textContent='';$('scanReviewMsg').className='scan-msg info';
  showScanStep(false);
  renderScanThumbs();
+ updateScanHint();
  $('scandlg').showModal();
 }
 function loadImageFromFile(file){
@@ -3205,58 +3267,157 @@ function loadImageFromFile(file){
   img.src=url;
  });
 }
-async function prepareImagesForScan(items, opts={}){
- const maxW=opts.maxW||1024;
- const sliceH=opts.sliceH||1900;
- const overlap=opts.overlap||140;
- const quality=opts.quality||0.72;
- const out=[];
- for(const item of items){
-  const img=await loadImageFromFile(item.file);
+// Snap horizontal strip cut to the center of the widest blank gap between lines (works on light & dark themes)
+function findCleanCutY(img,natW,scale,targetW,scaledH,approxY){
+ const winStart=Math.max(240,Math.floor(approxY-220));
+ const winEnd=Math.min(scaledH-120,Math.floor(approxY+90));
+ const winH=winEnd-winStart;
+ if(winH<36)return {cutY:Math.floor(approxY),cleanCut:false};
+ const probeW=Math.min(360,targetW);
+ const c=document.createElement('canvas');
+ c.width=probeW;c.height=winH;
+ let data;
+ try{
+  const ctx=c.getContext('2d',{willReadFrequently:true});
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,probeW,winH);
+  ctx.drawImage(img,0,winStart/scale,natW,winH/scale,0,0,probeW,winH);
+  data=ctx.getImageData(0,0,probeW,winH).data;
+ }catch{
+  c.width=0;c.height=0;
+  return {cutY:Math.floor(approxY),cleanCut:false};
+ }
+ c.width=0;c.height=0;
+ const xStart=Math.floor(probeW*0.04);
+ const xEnd=Math.ceil(probeW*0.96);
+ const edgeSpan=Math.max(4,Math.floor(probeW*0.05));
+ let bestStart=-1,bestLen=0,curStart=-1,curLen=0;
+ for(let r=0;r<winH;r++){
+  const rowOff=r*probeW*4;
+  // Estimate row background luminance from inner left/right margins (handles light & dark themes)
+  let bgSum=0,bgCnt=0;
+  for(let x=xStart;x<xStart+edgeSpan;x++){
+   const i=rowOff+x*4;bgSum+=0.299*data[i]+0.587*data[i+1]+0.114*data[i+2];bgCnt++;
+  }
+  for(let x=xEnd-edgeSpan;x<xEnd;x++){
+   const i=rowOff+x*4;bgSum+=0.299*data[i]+0.587*data[i+1]+0.114*data[i+2];bgCnt++;
+  }
+  const bgLum=bgCnt?bgSum/bgCnt:255;
+  let ink=0,samp=0;
+  for(let x=xStart;x<xEnd;x+=2){
+   const i=rowOff+x*4;
+   const lum=0.299*data[i]+0.587*data[i+1]+0.114*data[i+2];
+   if(Math.abs(lum-bgLum)>18)ink++;
+   samp++;
+  }
+  const isBlank=samp>0&&(ink/samp)<=0.012;
+  if(isBlank){
+   if(curStart<0)curStart=r;
+   curLen++;
+   if(curLen>bestLen){bestLen=curLen;bestStart=curStart}
+  }else{
+   curStart=-1;curLen=0;
+  }
+ }
+ if(bestLen>=10){
+  return {cutY:winStart+bestStart+Math.floor(bestLen/2),cleanCut:true};
+ }
+ return {cutY:Math.floor(approxY),cleanCut:false};
+}
+function encodeSliceFromImg(img,natW,srcY,srcH,targetW,dstH,quality){
+ const c=document.createElement('canvas');
+ c.width=targetW;c.height=dstH;
+ const ctx=c.getContext('2d');
+ ctx.fillStyle='#ffffff';ctx.fillRect(0,0,targetW,dstH);
+ ctx.drawImage(img,0,srcY,natW,srcH,0,0,targetW,dstH);
+ const dataUrl=c.toDataURL('image/jpeg',quality);
+ c.width=0;c.height=0;
+ return {mimeType:'image/jpeg',data:dataUrl.split(',')[1]};
+}
+async function buildScanStripPlan(items){
+ const loaded=[];
+ const strips=[];
+ for(let ii=0;ii<items.length;ii++){
+  const img=await loadImageFromFile(items[ii].file);
   const natW=img.naturalWidth||img.width,natH=img.naturalHeight||img.height;
+  loaded.push({img,natW,natH});
   if(!natW||!natH)continue;
-  const targetW=Math.min(maxW,natW);
+  const targetW=Math.min(SCAN_TARGET_W,natW);
   const scale=targetW/natW;
   const scaledH=Math.round(natH*scale);
-  // Slice tall scrolling screenshots into crisp overlapping horizontal strips
-  if(scaledH>sliceH*1.25||scaledH/targetW>2.5){
-   const step=Math.max(400,sliceH-overlap);
-   for(let y=0;y<scaledH&&out.length<SCAN_MAX;y+=step){
-    const h=Math.min(sliceH,scaledH-y);
-    if(h<120&&out.length>0)break;
-    const c=document.createElement('canvas');
-    c.width=targetW;c.height=h;
-    const ctx=c.getContext('2d');
-    ctx.fillStyle='#ffffff';ctx.fillRect(0,0,targetW,h);
-    ctx.drawImage(img,0,y/scale,natW,h/scale,0,0,targetW,h);
-    const dataUrl=c.toDataURL('image/jpeg',quality);
-    c.width=0;c.height=0;
-    out.push({mimeType:'image/jpeg',data:dataUrl.split(',')[1]});
-    if(y+h>=scaledH)break;
+  if(scaledH>SCAN_SLICE_H*1.2||scaledH/targetW>2.3){
+   let y=0;
+   let cleanStart=true;
+   while(y<scaledH&&strips.length<SCAN_MAX_STRIPS){
+    const remain=scaledH-y;
+    if(remain<=SCAN_SLICE_H*1.18||strips.length===SCAN_MAX_STRIPS-1){
+     const h=Math.min(SCAN_SLICE_H*1.22,remain);
+     strips.push({
+      imgIdx:ii,natW,srcY:y/scale,srcH:Math.min(natH-y/scale,h/scale),
+      targetW,dstH:Math.max(1,Math.round(h)),cleanStart
+     });
+     break;
+    }
+    const {cutY,cleanCut}=findCleanCutY(img,natW,scale,targetW,scaledH,y+SCAN_SLICE_H);
+    const h=Math.max(300,cutY-y);
+    strips.push({
+     imgIdx:ii,natW,srcY:y/scale,srcH:Math.min(natH-y/scale,h/scale),
+     targetW,dstH:Math.max(1,Math.round(h)),cleanStart
+    });
+    y=cleanCut?cutY:Math.max(y+400,cutY-SCAN_OVERLAP);
+    cleanStart=cleanCut;
    }
-  }else if(out.length<SCAN_MAX){
-   const c=document.createElement('canvas');
-   c.width=targetW;c.height=scaledH;
-   const ctx=c.getContext('2d');
-   ctx.fillStyle='#ffffff';ctx.fillRect(0,0,targetW,scaledH);
-   ctx.drawImage(img,0,0,targetW,scaledH);
-   const dataUrl=c.toDataURL('image/jpeg',quality);
-   c.width=0;c.height=0;
-   out.push({mimeType:'image/jpeg',data:dataUrl.split(',')[1]});
+  }else if(strips.length<SCAN_MAX_STRIPS){
+   strips.push({
+    imgIdx:ii,natW,srcY:0,srcH:natH,
+    targetW,dstH:Math.max(1,scaledH),cleanStart:true
+   });
   }
-  if(out.length>=SCAN_MAX)break;
+  if(strips.length>=SCAN_MAX_STRIPS)break;
  }
- return out;
+ return {loaded,strips};
 }
-function totalBase64Len(images){return images.reduce((n,i)=>n+(i.data?.length||0),0)}
-async function postScanRequest(token,images){
+function getPreviousTail(text,maxLines=14){
+ const lines=String(text||'').split('\n');
+ while(lines.length&&!lines[lines.length-1].trim())lines.pop();
+ return lines.slice(-maxLines).join('\n').slice(-1200);
+}
+function mergeChordSheetParts(acc,next,cleanStart){
+ const a=String(acc||'').trimEnd();
+ const b=String(next||'').replace(/^\s*\n+/,'').trimEnd();
+ if(!a)return b;
+ if(!b)return a;
+ const norm=s=>String(s||'').replace(/\s+$/,'').replace(/\s+/g,' ').toLowerCase();
+ const aLines=a.split('\n');
+ const bLines=b.split('\n');
+ // Build non-empty index maps to detect overlapping lines reliably even if blank spacing differs
+ const aNE=[];for(let i=0;i<aLines.length;i++){const n=norm(aLines[i]);if(n)aNE.push({idx:i,val:n})}
+ const bNE=[];for(let i=0;i<bLines.length;i++){const n=norm(bLines[i]);if(n)bNE.push({idx:i,val:n})}
+ const maxK=Math.min(8,aNE.length,bNE.length);
+ const minK=cleanStart?2:1;
+ let dropBefore=0;
+ for(let k=maxK;k>=minK;k--){
+  let match=true;
+  for(let j=0;j<k;j++){
+   if(aNE[aNE.length-k+j].val!==bNE[j].val){match=false;break}
+  }
+  if(match){
+   dropBefore=bNE[k-1].idx+1;
+   break;
+  }
+ }
+ const kept=bLines.slice(dropBefore).join('\n').replace(/^\s*\n+/,'').trimEnd();
+ if(!kept)return a;
+ const startsSection=/^\[[^\]]+\]/.test(kept.trimStart());
+ return a+(startsSection?'\n\n':'\n')+kept;
+}
+async function postScanRequest(token,images,meta={}){
  const ctrl=new AbortController();
- const timer=setTimeout(()=>ctrl.abort(),75000);
+ const timer=setTimeout(()=>ctrl.abort(),60000);
  try{
   const res=await fetch('/api/scan-song',{
    method:'POST',
    headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
-   body:JSON.stringify({images}),
+   body:JSON.stringify({images,...meta}),
    signal:ctrl.signal
   });
   const ct=res.headers.get('content-type')||'';
@@ -3282,45 +3443,106 @@ scanDrop.addEventListener('drop',e=>{e.preventDefault();scanDrop.classList.remov
 $('scanClose1').onclick=()=>{clearScanThumbs();$('scandlg').close()};
 $('scanClose2').onclick=()=>{clearScanThumbs();$('scandlg').close()};
 $('scandlg').onclick=e=>{if(e.target===$('scandlg')){clearScanThumbs();$('scandlg').close()}};
-$('scanAgain').onclick=()=>{showScanStep(false);$('scanMsg').textContent='';$('scanMsg').className='scan-msg info'};
+$('scanAgain').onclick=()=>{showScanStep(false);setScanProg(null);updateScanHint()};
 $('scanGo').onclick=async()=>{
  if(scanBusy||!scanSelected.length)return;
  scanBusy=true;
  $('scanGo').disabled=true;
  $('scanGo').textContent='Reading...';
  $('scanMsg').className='scan-msg info';
- $('scanMsg').textContent='Preparing photo(s) and reading chords & lyrics...';
+ $('scanMsg').textContent='Preparing photo(s)...';
+ setScanProg(6);
  try{
   const token=await window.aeCloud?.getIdToken?.();
   if(!token)throw new Error('Please sign in again to scan songs.');
-  let images=await prepareImagesForScan(scanSelected,{maxW:1024,sliceH:1900,overlap:140,quality:0.72});
-  if(totalBase64Len(images)>2800000){
-   images=await prepareImagesForScan(scanSelected,{maxW:860,sliceH:2200,overlap:120,quality:0.58});
+  const {loaded,strips}=await buildScanStripPlan(scanSelected);
+  if(!strips.length)throw new Error('Could not prepare the selected image(s).');
+
+  // Group strips into small batches (2 strips per call) for crisp accuracy and zero cutoffs
+  const batches=[];
+  for(let i=0;i<strips.length;i+=SCAN_BATCH_SIZE){
+   batches.push(strips.slice(i,i+SCAN_BATCH_SIZE));
   }
-  if(!images.length)throw new Error('Could not prepare the selected image(s).');
-  let data;
-  try{
-   data=await postScanRequest(token,images);
-  }catch(firstErr){
-   const isNet=firstErr?.name==='AbortError'||/failed to fetch|networkerror|load failed/i.test(firstErr?.message||'');
-   if(!isNet)throw firstErr;
-   $('scanMsg').textContent='Retrying with a smaller copy of the photo...';
-   const compact=await prepareImagesForScan(scanSelected,{maxW:780,sliceH:2300,overlap:120,quality:0.52});
-   data=await postScanRequest(token,compact);
+  const totalBatches=batches.length;
+  let mergedTitle='',mergedArtist='',mergedText='';
+
+  const runSingleStrip=async(s,pIdx,pCount,prevTail)=>{
+   const src=loaded[s.imgIdx];
+   const imgs=[encodeSliceFromImg(src.img,s.natW,s.srcY,s.srcH,s.targetW,s.dstH,0.78)];
+   try{
+    return await postScanRequest(token,imgs,{partIndex:pIdx,partCount:pCount,hasCleanCut:s.cleanStart,previousTail:prevTail});
+   }catch(err){
+    const retryable=err?.name==='AbortError'||err?.httpStatus===413||err?.httpStatus>=500||/failed to fetch|networkerror|load failed/i.test(err?.message||'');
+    if(!retryable)throw err;
+    const cw=Math.min(860,s.targetW);
+    const ch=Math.max(1,Math.round(s.dstH*(cw/s.targetW)));
+    const compact=[encodeSliceFromImg(src.img,s.natW,s.srcY,s.srcH,cw,ch,0.64)];
+    return await postScanRequest(token,compact,{partIndex:pIdx,partCount:pCount,hasCleanCut:s.cleanStart,previousTail:prevTail});
+   }
+  };
+
+  for(let bi=0;bi<totalBatches;bi++){
+   const batch=batches[bi];
+   const partNum=bi+1;
+   setScanProg(10+(bi/totalBatches)*86);
+   $('scanMsg').textContent=totalBatches>1
+    ?`Reading part ${partNum} of ${totalBatches}...`
+    :'Reading chords & lyrics...';
+   const prevTail=bi>0?getPreviousTail(mergedText):'';
+   const encoded=batch.map(s=>{
+    const src=loaded[s.imgIdx];
+    return encodeSliceFromImg(src.img,s.natW,s.srcY,s.srcH,s.targetW,s.dstH,0.78);
+   });
+   try{
+    const partData=await postScanRequest(token,encoded,{
+     partIndex:partNum,
+     partCount:totalBatches,
+     hasCleanCut:batch[0].cleanStart,
+     previousTail:prevTail
+    });
+    if(!mergedTitle&&partData.title)mergedTitle=partData.title;
+    if(!mergedArtist&&partData.artist)mergedArtist=partData.artist;
+    mergedText=mergeChordSheetParts(mergedText,partData.text,batch[0].cleanStart);
+   }catch(batchErr){
+    const retryable=batchErr?.name==='AbortError'||batchErr?.httpStatus===413||batchErr?.httpStatus>=500||/failed to fetch|networkerror|load failed/i.test(batchErr?.message||'');
+    if(!retryable)throw batchErr;
+    // Retry this batch one strip at a time with smaller fallback compression
+    $('scanMsg').textContent=totalBatches>1
+     ?`Retrying part ${partNum} of ${totalBatches} in smaller slices...`
+     :'Retrying with a sharper compact copy...';
+    for(let si=0;si<batch.length;si++){
+     const s=batch[si];
+     const subTail=(bi>0||si>0)?getPreviousTail(mergedText):'';
+     const subPartNum=(bi===0&&si===0)?1:Math.max(2,partNum);
+     const subPartCount=Math.max(totalBatches,subPartNum);
+     const subData=await runSingleStrip(s,subPartNum,subPartCount,subTail);
+     if(!mergedTitle&&subData.title)mergedTitle=subData.title;
+     if(!mergedArtist&&subData.artist)mergedArtist=subData.artist;
+     mergedText=mergeChordSheetParts(mergedText,subData.text,s.cleanStart);
+    }
+   }
   }
-  $('scanTitle').value=data.title||'';
-  $('scanArtist').value=data.artist||'';
-  $('scanText').value=data.text||'';
-  $('scanReviewMsg').textContent='Review the title, artist, and chord alignment before saving.';
+  if(!mergedTitle&&!mergedText.trim()){
+   throw new Error('No lyrics or chords were found in the image. Try a closer, clearer screenshot.');
+  }
+  setScanProg(100);
+  $('scanTitle').value=mergedTitle;
+  $('scanArtist').value=mergedArtist;
+  $('scanText').value=mergedText;
+  $('scanReviewMsg').textContent=totalBatches>1
+   ?`Stitched ${totalBatches} parts together — review chord alignment before saving.`
+   :'Review the title, artist, and chord alignment before saving.';
   $('scanReviewMsg').className='scan-msg info';
+  setScanProg(null);
   showScanStep(true);
  }catch(err){
+  setScanProg(null);
   $('scanMsg').className='scan-msg';
   const raw=err?.message||'';
   if(err?.name==='AbortError'){
-   $('scanMsg').textContent='Reading this photo took too long. Try cropping a very tall screenshot into smaller parts and scan again.';
+   $('scanMsg').textContent='Reading took too long. Try again on a stronger connection, or split the screenshot into fewer parts.';
   }else if(/failed to fetch|networkerror|load failed/i.test(raw)){
-   $('scanMsg').textContent='Connection dropped while uploading or reading this photo. Try again on a stronger connection, or crop/split a very tall screenshot into smaller parts.';
+   $('scanMsg').textContent='Connection dropped while reading this photo. Please try again on a stronger connection.';
   }else{
    $('scanMsg').textContent=raw||'Could not read the photo. Please try again.';
   }

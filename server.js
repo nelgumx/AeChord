@@ -40,12 +40,12 @@ function getAI() {
   return cachedAi;
 }
 
-// Lightweight per-user rate limiter (12 scans per minute)
+// Lightweight per-user rate limiter (30 strip-batches per minute so long scrolling screenshots scan smoothly)
 const rateBuckets = new Map();
 function checkRateLimit(key) {
   const now = Date.now();
   const windowMs = 60_000;
-  const maxReqs = 12;
+  const maxReqs = 30;
   const recent = (rateBuckets.get(key) || []).filter((t) => now - t < windowMs);
   if (recent.length >= maxReqs) {
     rateBuckets.set(key, recent);
@@ -156,17 +156,19 @@ function cleanText(val, maxLen) {
 }
 
 const SCAN_SYSTEM_INSTRUCTION = `You are a precision chord-sheet transcriber for guitar and worship songbooks.
-Given one or more screenshots or photos of a song chord sheet (including tall scrolling screenshots split into overlapping strips), accurately extract:
-1. "title": The exact song title (clean title case, no extra app UI labels). If not shown, infer empty string "".
-2. "artist": The artist or songwriter name if shown. If not shown, return "".
-3. "text": The complete chord-and-lyric sheet formatted for a monospace font (Courier Prime).
+Given one or more screenshots or photos of a song chord sheet (including tall scrolling screenshots split into sequential strips), accurately extract:
+1. "title": The exact song title (clean title case, no extra app UI labels). Only return it when visible in the image(s); on continuation parts where no title header appears, return "".
+2. "artist": The artist or songwriter name if clearly shown. Otherwise return "".
+3. "text": The chord-and-lyric sheet formatted for a monospace font (Courier Prime).
 
 Formatting rules for "text":
-- Ignore ALL app/phone UI chrome: clocks, battery icons, back arrows, share buttons, "Key: ...", "Tuning: ...", "Chords", "TRANSPOSE", "AUTOFIT", "FONT", "EDIT", chord diagram drawings, audio bars, watermarks, page numbers.
-- Keep section labels on their own line, such as [Verse], [Verse 1], [Chorus], [Bridge], [Pre-Chorus], [Outro]. Put one blank line between sections.
+- Ignore ALL app/phone/browser UI chrome: clocks, battery icons, back arrows, share buttons, sticky top/bottom bars, ads, "Key: ...", "Tuning: ...", "Capo: ...", "Chords", "TRANSPOSE", "AUTOFIT", "FONT", "EDIT", chord diagram drawings, audio bars, comments, watermarks, page numbers.
+- Keep section labels on their own line, such as [Intro], [Verse], [Verse 1], [Pre-Chorus], [Chorus], [Bridge], [Instrumental], [Tag], [Outro]. Put one blank line between sections.
 - For every sung line with chords, put the chord line DIRECTLY above the lyric line. Use plain ASCII spaces so each chord starts directly above the exact word or syllable where it appears in the image.
-- Keep standard chord symbols exact (e.g., G, C, D, Em, Am, C#m, F#m7, D/F#, Cadd9, Gsus4). Separate adjacent chords on the same line with at least one space.
-- If multiple images overlap (e.g. from a tall scrolling screenshot), merge them seamlessly in reading order and NEVER duplicate overlapping lines.
+- Keep standard chord symbols exact, including accidentals, slash basses, and extensions (e.g., G, C, D, Em, Am, C#m, Bb, F#m7, D/F#, G/B, Cadd9, Gsus4). Separate adjacent chords on the same line with at least one space.
+- If multiple images are sent together, merge them seamlessly in reading order and NEVER duplicate overlapping lines across the boundary between those images.
+- If continuation context (previous transcribed lines) is provided, DO NOT repeat any overlapping lines from the end of that context—start cleanly with the first NEW line after it. Still keep legitimate repeated choruses that appear later in the screenshot.
+- If a continuation image contains ONLY blank space, ads, comments, footer links, or chord diagrams with no lyrics/chords, return empty strings for title, artist, and text.
 - Do not add commentary, markdown fences, or explanations.`;
 
 const SCAN_SCHEMA = {
@@ -222,12 +224,35 @@ app.post('/api/scan-song', express.json({ limit: '18mb' }), async (req, res) => 
       });
     }
 
+    const partIndex = Math.max(1, Math.min(20, parseInt(req.body?.partIndex, 10) || 1));
+    const partCount = Math.max(1, Math.min(20, parseInt(req.body?.partCount, 10) || 1));
+    const isContinuation = partCount > 1 && partIndex > 1;
+    const previousTail = cleanText(req.body?.previousTail, 1500).trimEnd();
+    const hasCleanCut = Boolean(req.body?.hasCleanCut);
+
+    let promptText;
+    if (partCount > 1) {
+      promptText = `This is part ${partIndex} of ${partCount} from a long scrolling chord-sheet screenshot (${rawImages.length} strip${rawImages.length > 1 ? 's' : ''} in this batch, in top-to-bottom reading order).`;
+      if (isContinuation) {
+        promptText += hasCleanCut
+          ? ' Continue transcribing from the very top of this batch. Leave "title" and "artist" as "" unless missing earlier.'
+          : ' The top may slightly overlap the bottom of the previous part; skip any overlapping lines and continue cleanly. Leave "title" and "artist" as "".';
+        if (previousTail) {
+          promptText += `\n\nLast transcribed lines before this part (DO NOT repeat these overlapping lines):\n${previousTail}`;
+        }
+      } else {
+        promptText += ' Extract the song title, artist (if shown), and all chord/lyric lines visible in this batch in monospace alignment.';
+      }
+      promptText += '\nReturn only the JSON object.';
+    } else {
+      promptText = rawImages.length > 1
+        ? `Transcribe this song from the ${rawImages.length} images in order (they may be overlapping slices of one scrolling screenshot). Return the merged JSON object with title, artist, and monospace-aligned chord sheet text.`
+        : 'Transcribe this song chord sheet image. Return the JSON object with title, artist, and monospace-aligned chord sheet text.';
+    }
+
     inputParts.push({
       type: 'text',
-      text:
-        rawImages.length > 1
-          ? `Transcribe this song from the ${rawImages.length} images in order (they may be overlapping slices of one scrolling screenshot). Return the merged JSON object with title, artist, and monospace-aligned chord sheet text.`
-          : 'Transcribe this song chord sheet image. Return the JSON object with title, artist, and monospace-aligned chord sheet text.'
+      text: promptText
     });
 
     let interaction;
@@ -297,7 +322,7 @@ app.post('/api/scan-song', express.json({ limit: '18mb' }), async (req, res) => 
       text: cleanText(parsed?.text, 50000).trimEnd()
     };
 
-    if (!result.title && !result.text) {
+    if (!result.title && !result.text && !isContinuation) {
       return res.status(422).json({ error: 'No lyrics or chords were found in the image. Try a closer, clearer screenshot.' });
     }
 
