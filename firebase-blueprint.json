@@ -149,6 +149,61 @@
         }
       },
       "required": ["name", "note", "songIds", "ownerId", "createdAt", "updatedAt"]
+    },
+    "SongRequest": {
+      "title": "SongRequest",
+      "description": "A song addition request submitted by a verified user for admin review. Requester email is PII restricted to the requester and admins.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Requested song title.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "artist": {
+          "type": "string",
+          "description": "Requested artist or songwriter name.",
+          "maxLength": 160
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional extra context from the requester.",
+          "maxLength": 300
+        },
+        "requestedBy": {
+          "type": "string",
+          "description": "UID of the verified user who submitted the request.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "requesterName": {
+          "type": "string",
+          "description": "Display name of the requester.",
+          "maxLength": 100
+        },
+        "requesterEmail": {
+          "type": "string",
+          "description": "Verified email address of the requester (PII isolated to owner and admin).",
+          "maxLength": 254
+        },
+        "status": {
+          "type": "string",
+          "description": "Review status managed by admins.",
+          "enum": ["pending", "added", "declined"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the request was submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the request was last updated."
+        }
+      },
+      "required": ["title", "artist", "note", "requestedBy", "requesterName", "requesterEmail", "status", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -171,6 +226,10 @@
     "/users/{userId}/playlists/{playlistId}": {
       "schema": { "$ref": "Playlist" },
       "description": "Per-user playlists with bounded songIds array; owner-only access."
+    },
+    "/songRequests/{requestId}": {
+      "schema": { "$ref": "SongRequest" },
+      "description": "Song requests submitted by verified users; readable by owner and admin, status updates by admin only."
     }
   }
 }

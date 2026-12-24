@@ -40,7 +40,8 @@ const LIMITS = {
   EMAIL: 254,
   PLAYLIST_NAME: 100,
   PLAYLIST_NOTE: 300,
-  PLAYLIST_SONGS: 100
+  PLAYLIST_SONGS: 100,
+  REQ_NOTE: 300
 };
 
 export const OperationType = Object.freeze({
@@ -109,6 +110,7 @@ const state = {
   usingStarterPreview: false,
   favoriteIds: new Set(),
   playlists: [],
+  songRequests: [],
   lastProfileSig: ''
 };
 
@@ -128,7 +130,8 @@ export function getPublicState() {
     cloudSongs: state.cloudSongs,
     usingStarterPreview: state.usingStarterPreview,
     favoriteIds: state.favoriteIds,
-    playlists: state.playlists
+    playlists: state.playlists,
+    songRequests: state.songRequests
   };
 }
 
@@ -247,17 +250,50 @@ async function loadUserData(user) {
   }
 }
 
+async function loadSongRequests() {
+  if (!state.isAdmin) {
+    state.songRequests = [];
+    return;
+  }
+  const path = 'songRequests';
+  try {
+    const q = query(collection(db, path), orderBy('createdAt', 'desc'), limit(100));
+    const snap = await getDocs(q);
+    state.songRequests = snap.docs.map((d) => {
+      const data = d.data();
+      return {
+        id: d.id,
+        title: String(data.title || ''),
+        artist: String(data.artist || ''),
+        note: String(data.note || ''),
+        requestedBy: String(data.requestedBy || ''),
+        requesterName: String(data.requesterName || ''),
+        requesterEmail: String(data.requesterEmail || ''),
+        status: ['pending', 'added', 'declined'].includes(data.status) ? data.status : 'pending',
+        createdAt: data.createdAt || null
+      };
+    });
+  } catch (error) {
+    console.warn('Could not load song requests:', error?.message || error);
+    state.songRequests = [];
+  }
+}
+
 async function handleAuthChange(user) {
   state.user = user || null;
   state.isVerified = Boolean(user && user.emailVerified);
   state.isAdmin = false;
   state.favoriteIds = new Set();
   state.playlists = [];
+  state.songRequests = [];
 
   if (user && user.emailVerified) {
     state.isAdmin = await checkAdminRole(user);
     await ensureUserProfile(user);
     await loadUserData(user);
+    if (state.isAdmin) {
+      await loadSongRequests();
+    }
   }
   state.ready = true;
   emit();
@@ -680,6 +716,106 @@ const aeCloud = {
     try {
       await deleteDoc(doc(db, 'users', uid, 'playlists', playlistId));
       state.playlists = state.playlists.filter((p) => p.id !== playlistId);
+      emit();
+    } catch (error) {
+      handleFirestoreError(error, OperationType.DELETE, path);
+    }
+  },
+
+  // --- Song Requests ---
+  async submitSongRequest({ title, artist = '', note = '' }) {
+    if (!state.user || !state.isVerified) {
+      throw new Error('Sign in with a verified email to send a song request.');
+    }
+    const cleanTitle = clampStr(String(title || '').trim(), LIMITS.TITLE);
+    if (!cleanTitle) throw new Error('Please enter a song name.');
+    const cleanArtist = clampStr(String(artist || '').trim(), LIMITS.ARTIST);
+    const cleanNote = clampStr(String(note || '').trim(), LIMITS.REQ_NOTE);
+    const reqId = makeId('req');
+    const path = `songRequests/${reqId}`;
+    const requesterEmail = clampStr(String(state.user.email || ''), LIMITS.EMAIL);
+    const requesterName = clampStr(
+      String(state.user.displayName || (requesterEmail ? requesterEmail.split('@')[0] : 'Player')).trim(),
+      LIMITS.DISPLAY_NAME
+    );
+
+    try {
+      await setDoc(doc(db, 'songRequests', reqId), {
+        title: cleanTitle,
+        artist: cleanArtist,
+        note: cleanNote,
+        requestedBy: state.user.uid,
+        requesterName,
+        requesterEmail,
+        status: 'pending',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      if (state.isAdmin) {
+        await loadSongRequests();
+        emit();
+      }
+      return { id: reqId, title: cleanTitle, artist: cleanArtist, note: cleanNote };
+    } catch (error) {
+      handleFirestoreError(error, OperationType.CREATE, path);
+    }
+  },
+
+  async notifySongRequestEmail({ title, artist = '', note = '' }) {
+    if (!auth?.currentUser) return { ok: false, emailed: false, mailConfigured: false };
+    try {
+      const idToken = await auth.currentUser.getIdToken();
+      const res = await fetch('/api/request-song', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${idToken}`
+        },
+        body: JSON.stringify({ title, artist, note })
+      });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        return { ok: false, emailed: false, mailConfigured: false, staticHost: true };
+      }
+      const data = await res.json();
+      return { status: res.status, ...data };
+    } catch {
+      return { ok: false, emailed: false, mailConfigured: false, networkError: true };
+    }
+  },
+
+  async refreshSongRequests() {
+    if (!state.isAdmin) return [];
+    await loadSongRequests();
+    emit();
+    return state.songRequests;
+  },
+
+  async updateSongRequestStatus(reqId, status) {
+    if (!state.isAdmin || !state.user) throw new Error('Only admins can update song requests.');
+    if (!['pending', 'added', 'declined'].includes(status)) throw new Error('Invalid status.');
+    const rid = safeId(reqId, 'req');
+    const path = `songRequests/${rid}`;
+    try {
+      await updateDoc(doc(db, 'songRequests', rid), {
+        status,
+        updatedAt: serverTimestamp()
+      });
+      const item = state.songRequests.find((r) => r.id === rid);
+      if (item) item.status = status;
+      emit();
+    } catch (error) {
+      handleFirestoreError(error, OperationType.UPDATE, path);
+    }
+  },
+
+  async deleteSongRequest(reqId) {
+    if (!state.user || !state.isVerified) throw new Error('Sign in with a verified email to delete requests.');
+    const rid = safeId(reqId, 'req');
+    const path = `songRequests/${rid}`;
+    try {
+      await deleteDoc(doc(db, 'songRequests', rid));
+      state.songRequests = state.songRequests.filter((r) => r.id !== rid);
       emit();
     } catch (error) {
       handleFirestoreError(error, OperationType.DELETE, path);

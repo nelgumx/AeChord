@@ -61,10 +61,30 @@ function checkRateLimit(key) {
   return true;
 }
 
-async function verifyAdminToken(req) {
+const reqRateBuckets = new Map();
+function checkRequestRateLimit(key) {
+  const now = Date.now();
+  const windowMs = 10 * 60_000;
+  const maxReqs = 5;
+  const recent = (reqRateBuckets.get(key) || []).filter((t) => now - t < windowMs);
+  if (recent.length >= maxReqs) {
+    reqRateBuckets.set(key, recent);
+    return false;
+  }
+  recent.push(now);
+  reqRateBuckets.set(key, recent);
+  if (reqRateBuckets.size > 500) {
+    for (const [k, times] of reqRateBuckets.entries()) {
+      if (!times.some((t) => now - t < windowMs)) reqRateBuckets.delete(k);
+    }
+  }
+  return true;
+}
+
+async function verifyVerifiedToken(req, missingMsg = 'Please sign in to continue.') {
   const authHeader = String(req.headers.authorization || '');
   if (!authHeader.startsWith('Bearer ')) {
-    return { ok: false, status: 401, error: 'Please sign in as an admin to scan songs from photos.' };
+    return { ok: false, status: 401, error: missingMsg };
   }
   const idToken = authHeader.slice(7).trim();
   if (!idToken || idToken.length > 4096) {
@@ -90,10 +110,41 @@ async function verifyAdminToken(req) {
     return { ok: false, status: 401, error: 'Could not verify your account. Please sign in again.' };
   }
   const email = String(user.email || '').toLowerCase();
-  if (!user.emailVerified || email !== ADMIN_EMAIL) {
+  if (!user.emailVerified || !email) {
+    return { ok: false, status: 403, error: 'Please verify your email address first.' };
+  }
+  return {
+    ok: true,
+    uid: user.localId,
+    email,
+    displayName: String(user.displayName || '').trim().slice(0, 100)
+  };
+}
+
+async function verifyAdminToken(req) {
+  const check = await verifyVerifiedToken(req, 'Please sign in as an admin to scan songs from photos.');
+  if (!check.ok) return check;
+  if (check.email !== ADMIN_EMAIL) {
     return { ok: false, status: 403, error: 'Only verified admins can add songs from photos.' };
   }
-  return { ok: true, uid: user.localId, email };
+  return check;
+}
+
+function escapeHtml(val) {
+  return String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function stripHeaderCtl(val, maxLen = 160) {
+  return String(val ?? '')
+    .replace(/[\r\n\u0000-\u001f\u007f]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLen);
 }
 
 function cleanText(val, maxLen) {
@@ -254,6 +305,93 @@ app.post('/api/scan-song', express.json({ limit: '18mb' }), async (req, res) => 
   } catch (err) {
     console.error('Scan route error:', err);
     return res.status(500).json({ error: 'Something went wrong while reading the photo.' });
+  }
+});
+
+app.post('/api/request-song', express.json({ limit: '16kb' }), async (req, res) => {
+  try {
+    const authCheck = await verifyVerifiedToken(req, 'Please sign in to send a song request.');
+    if (!authCheck.ok) {
+      return res.status(authCheck.status).json({ error: authCheck.error });
+    }
+    if (!checkRequestRateLimit(authCheck.uid)) {
+      return res.status(429).json({ error: 'You have sent several requests recently. Please wait a few minutes before sending another.' });
+    }
+
+    const title = cleanText(req.body?.title, 160).trim();
+    const artist = cleanText(req.body?.artist, 160).trim();
+    const note = cleanText(req.body?.note, 300).trim();
+    if (!title) {
+      return res.status(400).json({ error: 'Please enter a song name.' });
+    }
+
+    const resendKey = (process.env.RESEND_API_KEY || '').trim();
+    if (!resendKey) {
+      return res.json({ ok: true, emailed: false, mailConfigured: false });
+    }
+
+    const fromAddr = stripHeaderCtl(process.env.REQUEST_FROM_EMAIL || '', 200)
+      || 'AChord Song Requests <onboarding@resend.dev>';
+    const subjectParts = [stripHeaderCtl(title, 100)];
+    if (artist) subjectParts.push(stripHeaderCtl(artist, 80));
+    const subject = `AChord Song Request: ${subjectParts.join(' - ')}`.slice(0, 200);
+    const requesterLabel = authCheck.displayName
+      ? `${authCheck.displayName} (${authCheck.email})`
+      : authCheck.email;
+
+    const textLines = [
+      'A new song request was submitted on AChord:',
+      '',
+      `Song Name: ${title}`,
+      `Artist: ${artist || '(Not specified)'}`
+    ];
+    if (note) textLines.push(`Note: ${note}`);
+    textLines.push('', `Requested by: ${requesterLabel}`, '', 'You can also view and manage requests inside AChord under Logo menu > Song requests.');
+
+    const htmlBody = [
+      '<div style="font-family:system-ui,-apple-system,sans-serif;max-width:540px;color:#1F1A14;line-height:1.5">',
+      '<h2 style="margin:0 0 12px;font-size:18px"><span style="color:#FD9E01">A</span>Chord Song Request</h2>',
+      '<table style="width:100%;border-collapse:collapse;background:#FAF9F7;border:1px solid #E4DED5;border-radius:10px">',
+      `<tr><td style="padding:10px 14px;font-weight:700;width:120px;border-bottom:1px solid #E4DED5">Song Name</td><td style="padding:10px 14px;border-bottom:1px solid #E4DED5">${escapeHtml(title)}</td></tr>`,
+      `<tr><td style="padding:10px 14px;font-weight:700;border-bottom:1px solid #E4DED5">Artist</td><td style="padding:10px 14px;border-bottom:1px solid #E4DED5">${escapeHtml(artist || '(Not specified)')}</td></tr>`,
+      note ? `<tr><td style="padding:10px 14px;font-weight:700;border-bottom:1px solid #E4DED5">Note</td><td style="padding:10px 14px;border-bottom:1px solid #E4DED5">${escapeHtml(note).replace(/\n/g, '<br>')}</td></tr>` : '',
+      `<tr><td style="padding:10px 14px;font-weight:700">Requested by</td><td style="padding:10px 14px">${escapeHtml(requesterLabel)}</td></tr>`,
+      '</table>',
+      '<p style="margin:14px 0 0;font-size:13px;color:#6F6A63">Saved in AChord under Logo menu → Song requests.</p>',
+      '</div>'
+    ].join('');
+
+    const mailRes = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${resendKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        from: fromAddr,
+        to: [ADMIN_EMAIL],
+        reply_to: authCheck.email,
+        subject,
+        text: textLines.join('\n'),
+        html: htmlBody
+      })
+    });
+
+    if (!mailRes.ok) {
+      const errText = await mailRes.text().catch(() => '');
+      console.error('Resend email error:', mailRes.status, errText.slice(0, 300));
+      return res.status(502).json({
+        ok: false,
+        emailed: false,
+        mailConfigured: true,
+        error: 'Your request was saved, but the email notification could not be sent right now.'
+      });
+    }
+
+    return res.json({ ok: true, emailed: true, mailConfigured: true });
+  } catch (err) {
+    console.error('Request song route error:', err);
+    return res.status(500).json({ error: 'Could not send email notification right now.' });
   }
 });
 

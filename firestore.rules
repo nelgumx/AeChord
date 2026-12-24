@@ -94,6 +94,20 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidSongRequest(data) {
+      return data.keys().hasAll(['title', 'artist', 'note', 'requestedBy', 'requesterName', 'requesterEmail', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'artist', 'note', 'requestedBy', 'requesterName', 'requesterEmail', 'status', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.artist is string && data.artist.size() <= 160
+        && data.note is string && data.note.size() <= 300
+        && data.requestedBy is string && isValidId(data.requestedBy)
+        && data.requesterName is string && data.requesterName.size() <= 100
+        && data.requesterEmail is string && data.requesterEmail.size() <= 254
+        && data.status is string && data.status in ['pending', 'added', 'declined']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // ---------------------------------------------------------
     // /songs/{songId} — Public read-only catalog; admin writes only
     // ---------------------------------------------------------
@@ -203,6 +217,34 @@ service cloud.firestore {
 
         allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(playlistId) && (isOwner(userId) || isAdmin());
       }
+    }
+
+    // ---------------------------------------------------------
+    // /songRequests/{requestId} — Verified user requests; admin review
+    // ---------------------------------------------------------
+    match /songRequests/{requestId} {
+      allow get: if isVerifiedUser() && isValidId(requestId) && (existing().requestedBy == request.auth.uid || isAdmin());
+      allow list: if isAdmin() || (isVerifiedUser() && existing().requestedBy == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(requestId)
+        && isValidSongRequest(incoming())
+        && incoming().requestedBy == request.auth.uid
+        && incoming().requesterEmail == request.auth.token.email
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidSongRequest(incoming())
+        && isVerifiedUser()
+        && isValidId(requestId)
+        && incoming().requestedBy == existing().requestedBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && isAdmin();
+
+      allow delete: if isVerifiedUser() && isValidId(requestId) && (existing().requestedBy == request.auth.uid || isAdmin());
     }
   }
 }
