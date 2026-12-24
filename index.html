@@ -23,6 +23,23 @@ button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .icon-btn.is-danger:hover{border-color:rgba(217,56,56,.6);color:#D93838}
 .brand-word{color:var(--ink,#17130F);font-weight:700}
 .brand-a{color:#FD9E01}
+dialog#noticedlg{width:min(600px,94vw);max-height:86dvh;padding:0;text-align:left;overflow:hidden}
+dialog#noticedlg[open]{display:flex;flex-direction:column}
+.legal-head{padding:18px 20px 12px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex:none}
+.legal-head h2{margin:0;font-size:1.18rem;line-height:1.25;color:var(--ink)}
+.legal-sub{margin:4px 0 0;font-size:.78rem;color:var(--soft)}
+.legal-x{border:0;background:none;padding:2px 6px;font-size:1.4rem;line-height:1;color:var(--soft);flex:none}
+.legal-x:hover{color:var(--ink)}
+.legal-body{flex:1;overflow-y:auto;padding:14px 20px 18px;font-size:.87rem;line-height:1.55;color:var(--soft)}
+.legal-body h3{margin:18px 0 6px;font-size:1rem;color:var(--ink);font-weight:700}
+.legal-body h3:first-child{margin-top:0}
+.legal-body h4{margin:12px 0 4px;font-size:.9rem;color:var(--ink);font-weight:700}
+.legal-body p{margin:0 0 9px}
+.legal-body ul{margin:0 0 9px;padding-left:20px}
+.legal-body li{margin:0 0 4px}
+.legal-body a{color:var(--chord);font-weight:600}
+.legal-body .legal-verse{font-style:italic;color:var(--ink)}
+.legal-foot{padding:10px 20px;border-top:1px solid var(--line);display:flex;justify-content:center;flex:none;background:var(--bar)}
 :focus-visible{outline:2px solid var(--chord);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
 input.t{width:100%;border:0;background:none;padding:2px 0}
@@ -568,13 +585,84 @@ dialog#slidedlg.is-clear .sl-canvas,dialog#slidedlg.is-black .sl-canvas{opacity:
 <label class="opt">Chord shapes<select id="instr"><option value="g">Guitar</option><option value="u">Ukulele</option><option value="p">Piano</option></select></label>
 <div class="row"><button id="setclose">Done</button></div>
 </dialog>
-<dialog id="noticedlg" aria-labelledby="noticeH" style="width:min(380px,92vw);padding:22px;text-align:left">
-<h2 id="noticeH" style="margin:0 0 10px;font-size:1.25rem;text-align:center">Copyright &amp; Use Notice</h2>
-<p style="font-size:.88rem;line-height:1.5;color:var(--soft);margin:0 0 10px">AChord is provided solely as a non-commercial song library for our praise and worship team for learning, rehearsal, and music teaching. No fees or revenue are generated from this app.</p>
-<p style="font-size:.88rem;line-height:1.5;color:var(--soft);margin:0 0 10px">All lyrics, melodies, and arrangements remain the property of their respective songwriters and copyright holders. Public-domain hymns and original songs belong to their respective authors.</p>
-<p style="font-size:.88rem;line-height:1.5;color:var(--soft);margin:0 0 10px">Where copyrighted worship songs are used, teams are responsible for maintaining appropriate licensing (such as a church copyright license like CCLI).</p>
-<p style="font-size:.88rem;line-height:1.5;color:var(--soft);margin:0 0 14px">If you are a rights holder and would like a song credited, updated, or removed promptly, please email <a href="mailto:hertznel@gmail.com" style="color:var(--chord);font-weight:600">hertznel@gmail.com</a>.</p>
-<div class="row"><button type="button" id="noticeClose">Close</button></div>
+<dialog id="noticedlg" aria-labelledby="noticeH">
+<div class="legal-head">
+<div>
+<h2 id="noticeH"><span class="brand-word"><span class="brand-a">A</span>Chord</span> – Terms, Disclaimer and Privacy Policy</h2>
+<p class="legal-sub">Operated by Arnel Gumban · Last updated 24 December 2026</p>
+</div>
+<button type="button" class="legal-x" id="noticeX" aria-label="Close">×</button>
+</div>
+<div class="legal-body">
+<h3>Our purpose</h3>
+<p class="legal-verse">“Sing unto him a new song; play skilfully with a loud noise.” (Psalm 33:3, KJV)</p>
+<p>AChord was born from a desire to serve praise and worship teams in small ministries. It helps musicians make the most of their practice, so they can come prepared to lead God’s people in song.</p>
+<p>We do not play merely to perform. We play for the Lord, and He is worthy of our best. <span class="legal-verse">“And whatsoever ye do, do it heartily, as to the Lord, and not unto men.” (Colossians 3:23, KJV)</span></p>
+<p>Our prayer is that every team member will grow in skill, and that young musicians will be encouraged to hone their gifts and use them faithfully. <span class="legal-verse">“Whether therefore ye eat, or drink, or whatsoever ye do, do all to the glory of God.” (1 Corinthians 10:31, KJV)</span></p>
+<p>AChord is free and is not intended to earn money. We honour songwriters and do not intend to infringe their copyright. Please use only songs you have the right to use. If something should be removed, email <a href="mailto:hertznel@gmail.com">hertznel@gmail.com</a>.</p>
+
+<h3>Disclaimer</h3>
+<p>AChord is a tool for writing, editing and organising guitar chord sheets and tabs. It is provided “as is” and “as available”, without warranties of any kind. We do not promise that it will be error-free, always available, or that your content will never be lost. Keep your own copies of anything important.</p>
+<p>Chords, lyrics, tabs and transpositions may contain mistakes. AChord does not claim ownership of, or any licence to, third-party songs. All songs belong to their respective writers, publishers and rights holders.</p>
+
+<h3>Song library</h3>
+<p>Only the AChord administrator has the right to add songs to the library and to review them. Users may not add songs to the library. If you find a mistake or a rights concern, email <a href="mailto:hertznel@gmail.com">hertznel@gmail.com</a>.</p>
+
+<h3>Terms of Use</h3>
+<p>By using AChord, you agree to these terms. If you do not agree, please do not use the app.</p>
+
+<h4>1. Who may use AChord</h4>
+<p>If you are under 18, use AChord only with the permission of a parent or guardian. Children under 13 may not use it without a parent’s or guardian’s documented consent. Team leaders who invite young members must make sure that consent is in place first.</p>
+
+<h4>2. Your content</h4>
+<p>You keep ownership of the content you create. You give us permission to store, process and display it only as needed to run the app.</p>
+<p>You are responsible for any content you create or edit yourself, and you confirm that you have the right to use it. Do not upload or share copyrighted lyrics or music without permission or another lawful basis. Using a song for worship or practice, or without charge, does not by itself give that permission. Public domain hymns, your own songs, and songs covered by a licence that allows this use are suitable.</p>
+
+<h4>3. Acceptable use</h4>
+<p>Do not use AChord to break the law, infringe others’ rights, post harmful or offensive material, spread malware, or attempt to access other users’ data or disrupt the service.</p>
+
+<h4>4. Copyright complaints</h4>
+<p>If you believe content in AChord infringes your rights, email <a href="mailto:hertznel@gmail.com">hertznel@gmail.com</a> with your name, the work concerned, where it appears, and a statement that you own it or act for the owner. We may remove content and suspend repeat infringers.</p>
+
+<h4>5. Our rights</h4>
+<p>The AChord name, logo and design belong to Arnel Gumban. We may change, suspend or end any feature or the whole app, and may restrict access for anyone who breaks these terms.</p>
+
+<h4>6. Limitation of liability</h4>
+<p>To the fullest extent the law allows, we are not liable for indirect or consequential loss, lost data, lost profit, or claims arising from content that users add. Nothing here limits liability or consumer rights that cannot legally be limited.</p>
+
+<h4>7. Indemnity</h4>
+<p>To the extent the law allows, you agree to cover claims and reasonable costs caused by your content or your breach of these terms.</p>
+
+<h4>8. Changes and governing law</h4>
+<p>We may update these terms and will change the date above when we do. Where a change is significant, we will give notice in the app. These terms are governed by the laws of the United Arab Emirates as applied in the Emirate of Abu Dhabi.</p>
+
+<h3>Privacy Policy</h3>
+<h4>What we collect</h4>
+<ul>
+<li>Account details, if you sign in: name and email address</li>
+<li>Content you save, such as chord sheets, tabs, favorites and playlists</li>
+<li>Basic technical data handled by our hosting providers, such as IP address, device and browser information</li>
+</ul>
+
+<h4>How we use it</h4>
+<p>We use it to run the app, save your work, keep the service secure and answer your requests. We do not sell your personal data.</p>
+
+<h4>Who processes it</h4>
+<p>Data is stored using Google Firebase, and the app is hosted through Google AI Studio. These providers may process data outside the UAE under their own terms and privacy policies.</p>
+
+<h4>Keeping and deleting data</h4>
+<p>We keep your data while you use AChord or as required by law. To access, correct, export or delete it, email <a href="mailto:hertznel@gmail.com">hertznel@gmail.com</a>.</p>
+
+<h4>Security</h4>
+<p>We take reasonable steps to protect your data, but no online service is completely secure.</p>
+
+<h3>Contact</h3>
+<p>Arnel Gumban – <a href="mailto:hertznel@gmail.com">hertznel@gmail.com</a></p>
+
+<h3>Song removal requests</h3>
+<p>If you are the rightful owner of a song in AChord and want it removed, kindly email us at <a href="mailto:hertznel@gmail.com">hertznel@gmail.com</a>.</p>
+</div>
+<div class="legal-foot"><button type="button" id="noticeClose">Close</button></div>
 </dialog>
 <dialog id="popt" aria-labelledby="poh">
 <h2 id="poh">Print &amp; PDF</h2>
@@ -613,6 +701,7 @@ Continue with Google
 <button type="button" class="auth-link" id="authForgot">Forgot password?</button>
 <button type="button" id="authClose">Close</button>
 </div>
+<p class="auth-note" style="margin:10px 0 0;font-size:.76rem">By using AChord, you agree to our <button type="button" class="auth-link" id="authTerms" style="font-size:.76rem;padding:0;text-decoration:underline">Terms, Disclaimer &amp; Privacy Policy</button>.</p>
 </dialog>
 <dialog id="acctdlg" aria-labelledby="acctH">
 <h2 id="acctH">Account</h2>
@@ -2648,7 +2737,9 @@ setTimeout(icon);
 $('go').onclick=()=>{list();$('q').focus()};
 $('setclose').onclick=()=>$('set').close();
 $('noticeClose').onclick=()=>$('noticedlg').close();
+$('noticeX').onclick=()=>$('noticedlg').close();
 $('noticedlg').onclick=e=>{if(e.target===$('noticedlg'))$('noticedlg').close()};
+$('authTerms').onclick=()=>{$('noticedlg').showModal()};
 const root=document.documentElement;
 const dark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
 const label=()=>document.querySelectorAll('.theme').forEach(b=>b.textContent=dark()?'☀ Light mode':'☾ Dark mode');
@@ -2698,7 +2789,7 @@ logoMenu.innerHTML=`
  <button type="button" role="menuitem" id="menuAccount"><span class="mi-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><span class="mi-txt"><span>Account</span><small class="mi-sub" id="menuAcctSub">Sign in</small></span></button>
  <button type="button" role="menuitem" id="menuSettings"><span class="mi-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M${teeth.join('L')}Z"/><circle cx="12" cy="12" r="3.6"/></svg></span><span class="mi-txt"><span>Settings</span></span></button>
  <button type="button" role="menuitem" id="menuAppear"><span class="mi-ic" id="menuAppearIc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="mi-txt"><span>Appearance</span></span><span class="mi-val" id="menuAppearVal">Light</span></button>
- <button type="button" role="menuitem" id="menuCopyright"><span class="mi-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.2a4 4 0 1 0 0 5.6"/></svg></span><span class="mi-txt"><span>Copyright</span></span></button>
+ <button type="button" role="menuitem" id="menuCopyright"><span class="mi-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.2a4 4 0 1 0 0 5.6"/></svg></span><span class="mi-txt"><span>Terms &amp; Disclaimer</span></span></button>
  <button type="button" role="menuitem" class="mi-add" id="menuAddSong" hidden><span class="mi-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="mi-txt"><span>Add song</span></span></button>
  <button type="button" role="menuitem" class="mi-scan" id="menuScanSong" hidden><span class="mi-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span class="mi-txt"><span>Scan from photo</span></span></button>
 `;
