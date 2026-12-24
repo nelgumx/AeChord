@@ -299,5 +299,5 @@ app.use((req, res) => {
 });
 
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`AeChord running at http://0.0.0.0:${PORT}`);
+  console.log(`AChord running at http://0.0.0.0:${PORT}`);
 });
