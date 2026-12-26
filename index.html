@@ -488,7 +488,7 @@ body.pl-reordering{user-select:none;-webkit-user-select:none}
 .pl-drag:active{cursor:grabbing;color:var(--chord);background:var(--bar)}
 .pl-drag svg{display:block;width:20px;height:20px;fill:currentColor;stroke:none;pointer-events:none}
 /* Worship slideshow presenter */
-dialog#slidedlg{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#0D0A08;color:#FAF6F0;overflow:hidden}
+dialog#slidedlg{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#FAF6EE;color:#1F1A14;overflow:hidden}
 dialog#slidedlg[open]{display:flex;flex-direction:column}
 dialog#slidedlg::backdrop{background:#000}
 dialog#slidedlg.is-black{background:#000}
@@ -505,14 +505,14 @@ dialog#slidedlg.is-black{background:#000}
 .sl-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:24px clamp(20px,6vw,72px);user-select:none;-webkit-user-select:none;overflow:hidden}
 .sl-canvas{width:100%;max-width:1180px;max-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .18s ease}
 dialog#slidedlg.is-clear .sl-canvas,dialog#slidedlg.is-black .sl-canvas{opacity:0}
-.sl-title-card h2{margin:0;font-family:'Bricolage Grotesque','Poppins',sans-serif;font-size:clamp(2rem,6vw,4.8rem);font-weight:700;line-height:1.1;letter-spacing:-.02em;color:#FAF6F0;text-wrap:balance}
-.sl-title-card p{margin:14px 0 0;font-size:clamp(1rem,2.4vw,1.7rem);color:rgba(250,246,240,.68);font-weight:500}
-.sl-title-card small{display:block;margin-top:24px;font-size:clamp(.82rem,1.4vw,1rem);letter-spacing:.12em;text-transform:uppercase;color:#FF9F05;font-weight:700}
+.sl-title-card h2{margin:0;font-family:'Bricolage Grotesque','Poppins',sans-serif;font-size:clamp(2rem,6vw,4.8rem);font-weight:700;line-height:1.1;letter-spacing:-.02em;color:#D97706;text-wrap:balance}
+.sl-title-card p{margin:14px 0 0;font-size:clamp(1rem,2.4vw,1.7rem);color:rgba(31,26,20,.68);font-weight:500}
+.sl-title-card small{display:block;margin-top:24px;font-size:clamp(.82rem,1.4vw,1rem);letter-spacing:.12em;text-transform:uppercase;color:#D97706;font-weight:700}
 :root[data-accent] .sl-title-card small{color:var(--chord)}
-.sl-sec-label{font-size:clamp(.78rem,1.3vw,.95rem);letter-spacing:.14em;text-transform:uppercase;color:rgba(250,246,240,.48);font-weight:700;margin-bottom:16px}
-.sl-lyrics{margin:0;font-family:'Bricolage Grotesque','Poppins',sans-serif;font-weight:600;line-height:1.35;color:#FAF6F0;white-space:pre-line;word-break:break-word;max-width:28ch}
-.sl-chord-lines{margin:0;font-family:'Courier Prime',Courier,monospace;font-weight:700;line-height:1.35;color:#FAF6F0;white-space:pre;text-align:left;max-width:100%;overflow-x:auto}
-.sl-chord-lines .sl-ch{color:#FF9F05}
+.sl-sec-label{font-size:clamp(.78rem,1.3vw,.95rem);letter-spacing:.14em;text-transform:uppercase;color:rgba(31,26,20,.55);font-weight:700;margin-bottom:16px}
+.sl-lyrics{margin:0;font-family:'Bricolage Grotesque','Poppins',sans-serif;font-weight:600;line-height:1.35;color:#1F1A14;white-space:pre-line;word-break:break-word;max-width:28ch}
+.sl-chord-lines{margin:0;font-family:'Courier Prime',Courier,monospace;font-weight:700;line-height:1.35;color:#1F1A14;white-space:pre;text-align:left;max-width:100%;overflow-x:auto}
+.sl-chord-lines .sl-ch{color:#D97706}
 :root[data-accent] .sl-chord-lines .sl-ch{color:var(--chord)}
 .sl-zone{position:absolute;top:0;bottom:0;width:20%;background:none;border:0;padding:0;cursor:pointer;z-index:2;opacity:0}
 .sl-zone.prev{left:0}.sl-zone.next{right:0}
@@ -956,18 +956,18 @@ Continue with Google
     <div class="sl-ed-sec">
      <p class="sl-ed-lbl">Text Color</p>
      <div class="sl-ed-row">
-      <input type="color" id="slEdColor" value="#FAF6F0" aria-label="Text color">
+      <input type="color" id="slEdColor" value="#1F1A14" aria-label="Text color">
       <div class="sl-swatches" id="slTextSwatches"></div>
      </div>
      <div class="sl-ed-row" style="margin-top:4px">
       <span style="font-size:.76rem;color:rgba(250,246,240,.7)">Chord color</span>
-      <input type="color" id="slEdChordColor" value="#FF9F05" aria-label="Chord color">
+      <input type="color" id="slEdChordColor" value="#D97706" aria-label="Chord color">
      </div>
     </div>
     <div class="sl-ed-sec">
      <p class="sl-ed-lbl">Background</p>
      <div class="sl-ed-row">
-      <input type="color" id="slEdBg" value="#0D0A08" aria-label="Background color">
+      <input type="color" id="slEdBg" value="#FAF6EE" aria-label="Background color">
       <div class="sl-swatches" id="slBgSwatches"></div>
      </div>
      <label class="sl-ed-field">Gradient
@@ -2036,12 +2036,12 @@ const SL_GRADS={
  forest:{css:'linear-gradient(145deg,#0E2920 0%,#091411 60%,#183D2D 100%)',stops:['#0E2920','#091411','#183D2D'],fallback:'#0E2920'},
  royal:{css:'linear-gradient(145deg,#26133A 0%,#110B1F 60%,#3B1B54 100%)',stops:['#26133A','#110B1F','#3B1B54'],fallback:'#221235'}
 };
-const SL_TEXT_SWATCHES=['#FAF6F0','#FFFFFF','#F6D28B','#FF9F05','#CBE3FF','#C9E8D3','#F7C6D5','#17130F'];
-const SL_BG_SWATCHES=['#0D0A08','#000000','#0D1B2A','#0F241A','#211329','#2B1117','#F8F4EC','#FFFFFF'];
+const SL_TEXT_SWATCHES=['#1F1A14','#D97706','#FF9F05','#FAF6F0','#FFFFFF','#F6D28B','#2F74C0','#2F8A55'];
+const SL_BG_SWATCHES=['#FAF6EE','#FFFFFF','#0D0A08','#000000','#0D1B2A','#0F241A','#211329','#2B1117'];
 const defaultSlideStyle=()=>({
- font:'display',size:0,color:'#FAF6F0',chordColor:'#FF9F05',
+ font:'display',size:0,color:'#1F1A14',titleColor:'#D97706',chordColor:'#D97706',
  bold:true,italic:false,align:'center',
- bg:'#0D0A08',grad:'',bgImage:'',bgDim:45
+ bg:'#FAF6EE',grad:'',bgImage:'',bgDim:45
 });
 function buildSetlistSlides(items,opts={}){
  const maxLines=+opts.maxLines; // 0 = full section
@@ -2236,9 +2236,9 @@ function syncSlideEditor(){
  $('slEdAlignL').ariaPressed=String(al==='left');
  $('slEdAlignC').ariaPressed=String(al==='center');
  $('slEdAlignR').ariaPressed=String(al==='right');
- $('slEdColor').value=st.color||'#FAF6F0';
- $('slEdChordColor').value=st.chordColor||'#FF9F05';
- $('slEdBg').value=st.bg||'#0D0A08';
+ $('slEdColor').value=isTitle?(st.titleColor||'#D97706'):(st.color||'#1F1A14');
+ $('slEdChordColor').value=st.chordColor||'#D97706';
+ $('slEdBg').value=st.bg||'#FAF6EE';
  $('slEdGrad').value=st.grad||'';
  $('slEdBgImgClear').hidden=!st.bgImage;
  $('slEdDimWrap').hidden=!st.bgImage;
@@ -2261,7 +2261,7 @@ function renderSlideStageOnly(){
   bgEl.style.backgroundImage='none';bgEl.style.backgroundColor='#000';dimEl.style.opacity='0';
  }else if(st.bgImage){
   bgEl.style.backgroundImage=`url("${st.bgImage}")`;
-  bgEl.style.backgroundColor=st.bg||'#0D0A08';
+  bgEl.style.backgroundColor=st.bg||'#FAF6EE';
   dimEl.style.opacity=String((st.bgDim??45)/100);
  }else if(st.grad&&SL_GRADS[st.grad]){
   bgEl.style.backgroundImage=SL_GRADS[st.grad].css;
@@ -2269,7 +2269,7 @@ function renderSlideStageOnly(){
   dimEl.style.opacity='0';
  }else{
   bgEl.style.backgroundImage='none';
-  bgEl.style.backgroundColor=st.bg||'#0D0A08';
+  bgEl.style.backgroundColor=st.bg||'#FAF6EE';
   dimEl.style.opacity='0';
  }
  canvas.innerHTML='';
@@ -2282,7 +2282,7 @@ function renderSlideStageOnly(){
    div.textContent=ex.text;
    div.style.fontFamily=fontCss;
    div.style.fontSize=(ex.size||22)+'px';
-   div.style.color=ex.color||'#F6D28B';
+   div.style.color=ex.color||'#D97706';
    div.style.fontWeight=ex.bold?'700':'500';
    div.style.textAlign=align;
    canvas.append(div);
@@ -2297,13 +2297,13 @@ function renderSlideStageOnly(){
   if(s.songCount){
    const k=document.createElement('small');
    k.textContent=`Song ${s.songIndex+1} of ${s.songCount}`;
-   k.style.color=st.chordColor||'#FF9F05';
+   k.style.color=st.chordColor||'#D97706';
    wrap.append(k);
   }
   const h=document.createElement('h2');
   h.textContent=s.songTitle||'Untitled';
   h.style.fontFamily=fontCss;
-  h.style.color=st.color||'#FAF6F0';
+  h.style.color=st.titleColor||'#D97706';
   h.style.fontWeight=st.bold!==false?'700':'500';
   h.style.fontStyle=st.italic?'italic':'normal';
   if(st.size)h.style.fontSize=Math.min(110,Math.round(st.size*1.25))+'px';
@@ -2312,7 +2312,7 @@ function renderSlideStageOnly(){
    const p=document.createElement('p');
    p.textContent=s.artist;
    p.style.fontFamily=fontCss;
-   p.style.color=st.color||'#FAF6F0';
+   p.style.color=st.color||'#1F1A14';
    p.style.opacity='0.72';
    wrap.append(p);
   }
@@ -2322,8 +2322,8 @@ function renderSlideStageOnly(){
    const lbl=document.createElement('div');
    lbl.className='sl-sec-label';
    lbl.textContent=s.section;
-   lbl.style.color=st.color||'#FAF6F0';
-   lbl.style.opacity='0.52';
+   lbl.style.color=st.color||'#1F1A14';
+   lbl.style.opacity='0.55';
    canvas.append(lbl);
   }
   const rawBody=getSlideBodyText(s);
@@ -2332,7 +2332,7 @@ function renderSlideStageOnly(){
    const pre=document.createElement('pre');
    pre.className='sl-chord-lines';
    pre.style.fontFamily=slideState.chords?"'Courier Prime',Courier,monospace":fontCss;
-   pre.style.color=st.color||'#FAF6F0';
+   pre.style.color=st.color||'#1F1A14';
    pre.style.fontWeight=st.bold!==false?'700':'400';
    pre.style.fontStyle=st.italic?'italic':'normal';
    pre.style.textAlign=slideState.chords?'left':align;
@@ -2349,7 +2349,7 @@ function renderSlideStageOnly(){
     if(slideState.chords&&isChord(ln)){
      const ch=document.createElement('span');
      ch.className='sl-ch';
-     ch.style.color=st.chordColor||'#FF9F05';
+     ch.style.color=st.chordColor||'#D97706';
      ch.textContent=ln;
      pre.append(ch);
     }else{
@@ -2361,7 +2361,7 @@ function renderSlideStageOnly(){
    const pEl=document.createElement('p');
    pEl.className='sl-lyrics';
    pEl.style.fontFamily=fontCss;
-   pEl.style.color=st.color||'#FAF6F0';
+   pEl.style.color=st.color||'#1F1A14';
    pEl.style.fontWeight=st.bold!==false?'600':'400';
    pEl.style.fontStyle=st.italic?'italic':'normal';
    pEl.style.textAlign=align;
@@ -2433,16 +2433,17 @@ async function exportSlidesPdf(){
    const st=s.style||defaultSlideStyle();
    const pdfFont=(SL_FONTS[st.font]||SL_FONTS.display).pdf;
    const fontStyle=st.bold!==false?(st.italic?'bolditalic':'bold'):(st.italic?'italic':'normal');
-   const [tcR,tcG,tcB]=hexToRgb(st.color||'#FAF6F0');
-   const [ccR,ccG,ccB]=hexToRgb(st.chordColor||'#FF9F05');
+   const [tcR,tcG,tcB]=hexToRgb(st.color||'#1F1A14');
+   const [ttlR,ttlG,ttlB]=hexToRgb(st.titleColor||'#D97706');
+   const [ccR,ccG,ccB]=hexToRgb(st.chordColor||'#D97706');
    if(st.bgImage){
-    try{doc.addImage(st.bgImage,'JPEG',0,0,960,540)}catch(_){const [br,bg,bb]=hexToRgb(st.bg);doc.setFillColor(br,bg,bb);doc.rect(0,0,960,540,'F')}
+    try{doc.addImage(st.bgImage,'JPEG',0,0,960,540)}catch(_){const [br,bg,bb]=hexToRgb(st.bg||'#FAF6EE');doc.setFillColor(br,bg,bb);doc.rect(0,0,960,540,'F')}
     const dim=(st.bgDim??45)/100;
     if(dim>0){try{doc.setGState(new doc.GState({opacity:dim}));doc.setFillColor(0,0,0);doc.rect(0,0,960,540,'F');doc.setGState(new doc.GState({opacity:1}))}catch(_){}}
    }else if(st.grad&&SL_GRADS[st.grad]){
     try{doc.addImage(renderGradDataUrl(st.grad),'JPEG',0,0,960,540)}catch(_){const [br,bg,bb]=hexToRgb(SL_GRADS[st.grad].fallback);doc.setFillColor(br,bg,bb);doc.rect(0,0,960,540,'F')}
    }else{
-    const [br,bg,bb]=hexToRgb(st.bg||'#0D0A08');doc.setFillColor(br,bg,bb);doc.rect(0,0,960,540,'F');
+    const [br,bg,bb]=hexToRgb(st.bg||'#FAF6EE');doc.setFillColor(br,bg,bb);doc.rect(0,0,960,540,'F');
    }
    const align=st.align||'center';
    const ax=align==='left'?72:(align==='right'?888:480);
@@ -2450,7 +2451,7 @@ async function exportSlidesPdf(){
    const drawExtras=(pos,yStart)=>{
     let yy=yStart;
     (s.extras||[]).filter(ex=>(ex.pos||'bottom')===pos&&(ex.text||'').trim()).forEach(ex=>{
-     const [er,eg,eb]=hexToRgb(ex.color||'#F6D28B');
+     const [er,eg,eb]=hexToRgb(ex.color||'#D97706');
      const efs=Math.max(11,Math.min(48,(ex.size||22)*0.8));
      doc.setFont(pdfFont,ex.bold?'bold':'normal').setFontSize(efs).setTextColor(er,eg,eb);
      const parts=doc.splitTextToSize(clean(ex.text),820);
@@ -2465,7 +2466,7 @@ async function exportSlidesPdf(){
      doc.text(`SONG ${s.songIndex+1} OF ${s.songCount}`,ax,205,{align});
     }
     const tfs=st.size?Math.min(82,Math.round(st.size*1.05)):46;
-    doc.setFont(pdfFont,fontStyle).setFontSize(tfs).setTextColor(tcR,tcG,tcB);
+    doc.setFont(pdfFont,fontStyle).setFontSize(tfs).setTextColor(ttlR,ttlG,ttlB);
     doc.text(doc.splitTextToSize(clean(s.songTitle||'Untitled'),820),ax,272,{align});
     if(s.artist){doc.setFont(pdfFont,'normal').setFontSize(22).setTextColor(tcR,tcG,tcB);doc.text(clean(s.artist),ax,345,{align})}
    }else{
@@ -2517,9 +2518,10 @@ async function exportSlidesPptx(){
    const slide=pptx.addSlide();
    const st=s.style||defaultSlideStyle();
    const fontFace=(SL_FONTS[st.font]||SL_FONTS.display).pptx;
-   const textHex=cleanHex6(st.color,'FAF6F0');
-   const chordHex=cleanHex6(st.chordColor,'FF9F05');
-   const bgHex=cleanHex6(st.bg,'0D0A08');
+   const textHex=cleanHex6(st.color,'1F1A14');
+   const titleHex=cleanHex6(st.titleColor,'D97706');
+   const chordHex=cleanHex6(st.chordColor,'D97706');
+   const bgHex=cleanHex6(st.bg,'FAF6EE');
    const align=st.align||'center';
    if(st.bgImage){
     slide.background={data:st.bgImage};
@@ -2539,7 +2541,7 @@ async function exportSlidesPptx(){
      slide.addText(String(ex.text),{
       x:0.6,y:y+ei*0.48,w:8.8,h:0.6,
       fontFace,fontSize:Math.max(10,Math.min(48,Math.round((ex.size||22)*0.75))),
-      color:cleanHex6(ex.color,'F6D28B'),bold:!!ex.bold,align,valign:'middle'
+      color:cleanHex6(ex.color,'D97706'),bold:!!ex.bold,align,valign:'middle'
      });
     });
    };
@@ -2553,7 +2555,7 @@ async function exportSlidesPptx(){
     slide.addText(String(s.songTitle||'Untitled'),{
      x:0.7,y:1.95,w:8.6,h:1.6,
      fontFace,fontSize:st.size?Math.max(18,Math.min(72,Math.round(st.size*0.9))):44,
-     bold:st.bold!==false,italic:!!st.italic,color:textHex,align,valign:'middle'
+     bold:st.bold!==false,italic:!!st.italic,color:titleHex,align,valign:'middle'
     });
     if(s.artist){
      slide.addText(String(s.artist),{
@@ -2613,7 +2615,7 @@ function initSlideSwatches(){
  if(tw&&!tw.children.length){
   SL_TEXT_SWATCHES.forEach(hex=>{
    const b=document.createElement('button');b.type='button';b.className='sl-sw';b.style.background=hex;b.title=hex;
-   b.onclick=()=>{const s=slideState.slides[slideState.idx];if(!s)return;s.style.color=hex;$('slEdColor').value=hex;renderSlideStageOnly()};
+   b.onclick=()=>{const s=slideState.slides[slideState.idx];if(!s)return;if(s.type==='title')s.style.titleColor=hex;else s.style.color=hex;$('slEdColor').value=hex;renderSlideStageOnly()};
    tw.append(b);
   });
  }
@@ -2654,7 +2656,7 @@ $('slEdItalic').onclick=()=>{const s=slideState.slides[slideState.idx];if(!s)ret
 for(const [id,val] of [['slEdAlignL','left'],['slEdAlignC','center'],['slEdAlignR','right']]){
  $(id).onclick=()=>{const s=slideState.slides[slideState.idx];if(!s)return;s.style.align=val;syncSlideEditor();renderSlideStageOnly()};
 }
-$('slEdColor').oninput=e=>{const s=slideState.slides[slideState.idx];if(!s)return;s.style.color=e.target.value;renderSlideStageOnly()};
+$('slEdColor').oninput=e=>{const s=slideState.slides[slideState.idx];if(!s)return;if(s.type==='title')s.style.titleColor=e.target.value;else s.style.color=e.target.value;renderSlideStageOnly()};
 $('slEdChordColor').oninput=e=>{const s=slideState.slides[slideState.idx];if(!s)return;s.style.chordColor=e.target.value;renderSlideStageOnly()};
 $('slEdBg').oninput=e=>{const s=slideState.slides[slideState.idx];if(!s)return;s.style.bg=e.target.value;s.style.grad='';$('slEdGrad').value='';renderSlideStageOnly()};
 $('slEdGrad').onchange=e=>{const s=slideState.slides[slideState.idx];if(!s)return;s.style.grad=e.target.value;renderSlideStageOnly()};
